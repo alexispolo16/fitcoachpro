@@ -1,0 +1,8 @@
+node_modules
+tools/avatar/cache
+tools/avatar/.venv
+dist
+dev-dist
+coverage
+.env
+.DS_Store

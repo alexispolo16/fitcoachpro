@@ -1,0 +1,10 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_API_URL: /api
+        # true = demo con API simulada (MSW); false = backend real detrás de /api
+        VITE_USE_MOCKS: "true"
+    ports:
+      - "8080:80"

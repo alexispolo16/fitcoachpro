@@ -1,0 +1,127 @@
+/* PLAN DE DISEÑO
+   Idea rectora: la planilla del entrenador. Tabla de series × repeticiones × kg: cifras
+     tabulares, filas claras y una sola señal de color para lo que hay que hacer ahora.
+   Paleta: --background #F3F2EE (papel frío) · --foreground #15171A (tinta) ·
+     --primary #15171A (acción neutra) · --accent #D9381E (rojo señal, solo para lo accionable
+     y la marca) · --soporte verde pino #1F3A34 (estado/ok en gráficas)
+   Tipografía: Display/cifras — Barlow Condensed · Texto — Hanken Grotesk
+   Composición: sidebar estándar, tablas que parecen tablas, formularios de una columna.
+   Signo de marca: tres placas apiladas (barra larga, corta, larga en rojo).
+   Gesto memorable: cifras condensadas tabulares como protagonistas de cada panel.
+   Descartado en Fase 2: sidebar oscura + 4 KPI iguales con icono + degradados + donut.
+*/
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 48 14% 94%;
+    --surface: 0 0% 100%;
+    --foreground: 216 12% 9%;
+    --muted: 45 12% 90%;
+    --muted-foreground: 216 8% 36%;
+    --border: 45 10% 82%;
+    --input: 45 8% 70%;
+    --ring: 7 75% 40%;
+    --primary: 216 12% 9%;
+    --primary-foreground: 48 14% 96%;
+    --accent: 8 76% 49%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 158 40% 28%;
+    --warning: 32 90% 30%;
+    --chart-1: 8 76% 49%;
+    --chart-2: 165 35% 28%;
+    --chart-3: 216 10% 45%;
+  }
+  .dark {
+    --background: 216 10% 8%;
+    --surface: 216 9% 12%;
+    --foreground: 48 14% 93%;
+    --muted: 216 8% 17%;
+    --muted-foreground: 216 8% 68%;
+    --border: 216 8% 22%;
+    --input: 216 8% 34%;
+    --ring: 8 90% 66%;
+    --primary: 48 14% 93%;
+    --primary-foreground: 216 12% 9%;
+    --accent: 8 82% 60%;
+    --accent-foreground: 216 12% 7%;
+    --destructive: 0 80% 68%;
+    --destructive-foreground: 216 12% 7%;
+    --success: 158 45% 55%;
+    --warning: 38 90% 60%;
+    --chart-1: 8 82% 62%;
+    --chart-2: 160 40% 55%;
+    --chart-3: 216 10% 62%;
+  }
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  ::selection {
+    background: hsl(var(--accent) / 0.3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .num {
+    @apply font-display font-semibold tabular-nums tracking-tight;
+  }
+  .page-pad {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    .page-pad {
+      padding-bottom: 2rem;
+    }
+  }
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

@@ -1,0 +1,74 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { Link, useParams } from 'react-router-dom'
+import { errorMessage } from '@/shared/api/client'
+import { ErrorState } from '@/shared/components/DataState'
+import { FormField } from '@/shared/components/FormField'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { Skeleton } from '@/shared/components/ui/skeleton'
+import { AuthShell } from '../components/AuthShell'
+import { useAceptarInvitacion, useInvitacion } from '../hooks'
+import { invitacionSchema, type InvitacionValues } from '../schemas'
+
+export default function InvitacionPage() {
+  const { token = '' } = useParams()
+  const info = useInvitacion(token)
+  const aceptar = useAceptarInvitacion(token)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<InvitacionValues>({ resolver: zodResolver(invitacionSchema) })
+
+  return (
+    <AuthShell
+      title="Bienvenido"
+      subtitle={
+        info.data
+          ? `${info.data.entrenadorNombre} te invitó a entrenar con FitCoach Pro.`
+          : undefined
+      }
+      footer={
+        <Link to="/login" className="font-semibold text-foreground underline">
+          Ya tengo cuenta
+        </Link>
+      }
+    >
+      {info.isLoading ? (
+        <Skeleton className="h-40 w-full" />
+      ) : info.isError ? (
+        <ErrorState error={info.error} />
+      ) : (
+        <form
+          onSubmit={handleSubmit((v) => aceptar.mutate(v.password))}
+          className="space-y-4"
+          noValidate
+        >
+          <p className="rounded-md bg-muted p-3 text-sm">
+            Hola <strong>{info.data?.alumnoNombre}</strong>. Crea una contraseña para{' '}
+            <strong>{info.data?.email}</strong>.
+          </p>
+          <FormField
+            label="Contraseña"
+            error={errors.password?.message}
+            hint="Mínimo 8 caracteres, con letras y números."
+          >
+            <Input type="password" autoComplete="new-password" {...register('password')} />
+          </FormField>
+          <FormField label="Repite la contraseña" error={errors.confirmar?.message}>
+            <Input type="password" autoComplete="new-password" {...register('confirmar')} />
+          </FormField>
+          {aceptar.isError && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {errorMessage(aceptar.error)}
+            </p>
+          )}
+          <Button type="submit" variant="accent" className="w-full" disabled={aceptar.isPending}>
+            {aceptar.isPending ? 'Activando…' : 'Activar mi cuenta'}
+          </Button>
+        </form>
+      )}
+    </AuthShell>
+  )
+}

@@ -78,7 +78,7 @@ function NuevoRetoDialog({
             error={errors.titulo?.message}
             hint="Ej.: Prensa de piernas 150 kg, Correr 5 km"
           >
-            <Input {...register('titulo')} />
+            <Input mask="texto" maxLength={80} {...register('titulo')} />
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Meta" error={errors.valorMeta?.message}>

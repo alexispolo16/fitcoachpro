@@ -1,18 +1,11 @@
 import { z } from 'zod'
+import { entero, nombre, texto } from '@/shared/utils/zod'
 
 export const sedeSchema = z.object({
-  nombre: z
-    .string()
-    .trim()
-    .min(3, 'Escribe el nombre de la sede.')
-    .max(60, 'Máximo 60 caracteres.'),
-  direccion: z.string().trim().min(5, 'Escribe la dirección.').max(120, 'Máximo 120 caracteres.'),
-  ciudad: z.string().trim().min(2, 'Escribe la ciudad.').max(40, 'Máximo 40 caracteres.'),
-  capacidad: z.coerce
-    .number({ invalid_type_error: 'Escribe un número.' })
-    .int('Usa un número entero.')
-    .min(1, 'Mínimo 1 alumno.')
-    .max(200, 'Máximo 200 alumnos.'),
+  nombre: texto('El nombre de la sede', 3, 60),
+  direccion: texto('La dirección', 5, 120),
+  ciudad: nombre('La ciudad', 2, 40),
+  capacidad: entero('La capacidad', 1, 200),
 })
 export type SedeFormValues = z.input<typeof sedeSchema>
 
@@ -21,10 +14,6 @@ export const horarioSchema = z.object({
   sedeId: z.string().min(1, 'Elige una sede.'),
   dia: z.coerce.number().int().min(1, 'Elige un día.').max(7),
   hora: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Elige una hora válida.'),
-  duracionMin: z.coerce
-    .number({ invalid_type_error: 'Escribe la duración.' })
-    .int()
-    .min(15, 'Mínimo 15 min.')
-    .max(240, 'Máximo 240 min.'),
+  duracionMin: entero('La duración', 15, 240),
 })
 export type HorarioFormValues = z.input<typeof horarioSchema>

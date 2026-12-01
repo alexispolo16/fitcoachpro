@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { hoyISO } from '@/shared/utils/format'
-import { numOpt } from '@/shared/utils/zod'
+import { numOpt, numReq } from '@/shared/utils/zod'
 
 export const cardioSchema = z.object({
   fecha: z
@@ -10,14 +10,8 @@ export const cardioSchema = z.object({
   tipo: z.enum(['correr', 'caminata', 'bicicleta', 'eliptica', 'remo'], {
     errorMap: () => ({ message: 'Elige el tipo.' }),
   }),
-  distanciaKm: z.coerce
-    .number({ invalid_type_error: 'Escribe la distancia.' })
-    .positive('La distancia debe ser mayor que 0.')
-    .max(300, 'Máximo 300 km.'),
-  duracionMin: z.coerce
-    .number({ invalid_type_error: 'Escribe la duración.' })
-    .positive('La duración debe ser mayor que 0.')
-    .max(1440, 'Máximo 1440 min.'),
+  distanciaKm: numReq('La distancia', 0.01, 300),
+  duracionMin: numReq('La duración', 1, 1440),
   fcPromedio: numOpt('Frecuencia cardiaca', 40, 230),
 })
 export type CardioFormValues = z.input<typeof cardioSchema>

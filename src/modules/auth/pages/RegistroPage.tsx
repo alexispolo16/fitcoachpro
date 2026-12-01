@@ -38,20 +38,36 @@ export default function RegistroPage() {
         noValidate
       >
         <FormField label="Nombre completo" error={errors.nombre?.message}>
-          <Input autoComplete="name" {...register('nombre')} />
+          <Input mask="nombre" maxLength={80} autoComplete="name" {...register('nombre')} />
         </FormField>
         <FormField label="Correo" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" {...register('email')} />
+          <Input
+            type="email"
+            mask="email"
+            maxLength={120}
+            autoComplete="email"
+            {...register('email')}
+          />
         </FormField>
         <FormField
           label="Contraseña"
           error={errors.password?.message}
           hint="Mínimo 8 caracteres, con letras y números."
         >
-          <Input type="password" autoComplete="new-password" {...register('password')} />
+          <Input
+            type="password"
+            maxLength={64}
+            autoComplete="new-password"
+            {...register('password')}
+          />
         </FormField>
         <FormField label="Repite la contraseña" error={errors.confirmar?.message}>
-          <Input type="password" autoComplete="new-password" {...register('confirmar')} />
+          <Input
+            type="password"
+            maxLength={64}
+            autoComplete="new-password"
+            {...register('confirmar')}
+          />
         </FormField>
         {registro.isError && (
           <p

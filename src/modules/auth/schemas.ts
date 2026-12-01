@@ -1,24 +1,14 @@
 import { z } from 'zod'
-
-const email = z
-  .string()
-  .min(1, 'Escribe tu correo.')
-  .email('Escribe un correo válido, por ejemplo nombre@correo.com.')
-
-const password = z
-  .string()
-  .min(8, 'La contraseña debe tener al menos 8 caracteres.')
-  .regex(/[A-Za-z]/, 'Incluye al menos una letra.')
-  .regex(/\d/, 'Incluye al menos un número.')
+import { contrasena as password, correo as email, nombre } from '@/shared/utils/zod'
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, 'Escribe tu contraseña.'),
+  password: z.string().min(1, 'Escribe tu contraseña.').max(64, 'Máximo 64 caracteres.'),
 })
 
 export const registroSchema = z
   .object({
-    nombre: z.string().trim().min(3, 'Escribe tu nombre completo.'),
+    nombre: nombre('El nombre', 3, 80),
     email,
     password,
     confirmar: z.string().min(1, 'Repite la contraseña.'),

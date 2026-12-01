@@ -11,10 +11,20 @@ describe('AlumnoForm', () => {
   beforeEach(() => vi.clearAllMocks())
   const setup = () => renderWithProviders(<AlumnoForm onSubmit={onSubmit} onCancel={() => {}} />)
 
+  it('el celular solo admite dígitos y el nombre no admite números', async () => {
+    setup()
+    const cel = screen.getByLabelText(/Celular/)
+    await userEvent.type(cel, 'ab09-91 23x4567')
+    expect(cel).toHaveValue('0991234567')
+    const nombre = screen.getByLabelText(/Nombre/)
+    await userEvent.type(nombre, 'Ana 3 María')
+    expect(nombre).toHaveValue('Ana María')
+  })
+
   it('valida los campos obligatorios', async () => {
     setup()
     await userEvent.click(screen.getByRole('button', { name: 'Crear alumno' }))
-    expect(await screen.findByText('Escribe el nombre completo.')).toBeInTheDocument()
+    expect(await screen.findByText('El nombre: mínimo 3 caracteres.')).toBeInTheDocument()
     expect(screen.getByText('Escribe el correo.')).toBeInTheDocument()
     expect(screen.getByText('Elige un objetivo.')).toBeInTheDocument()
     expect(screen.getByText('Elige el sexo.')).toBeInTheDocument()

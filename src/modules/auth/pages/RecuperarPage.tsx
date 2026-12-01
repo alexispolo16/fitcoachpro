@@ -43,7 +43,13 @@ export default function RecuperarPage() {
       ) : (
         <form onSubmit={handleSubmit((v) => recuperar.mutate(v))} className="space-y-4" noValidate>
           <FormField label="Correo" error={errors.email?.message}>
-            <Input type="email" autoComplete="email" {...register('email')} />
+            <Input
+              type="email"
+              mask="email"
+              maxLength={120}
+              autoComplete="email"
+              {...register('email')}
+            />
           </FormField>
           {recuperar.isError && (
             <p role="alert" className="text-sm font-medium text-destructive">

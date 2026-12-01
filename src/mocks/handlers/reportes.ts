@@ -2,7 +2,15 @@ import { http } from 'msw'
 import type { Comparativo, DashboardData, PeriodoStats } from '@/modules/reportes/types'
 import { CAMPOS_MEDIDA } from '@/modules/seguimiento/types'
 import { porcentajeAsistencia } from '@/shared/utils/health'
-import { addDays, diffDays, hoyISO, inicioSemana, nombreDia, parseISO } from '@/shared/utils/format'
+import {
+  addDays,
+  diaSemana,
+  diffDays,
+  hoyISO,
+  inicioSemana,
+  nombreDia,
+  parseISO,
+} from '@/shared/utils/format'
 import { db } from '../db'
 import { currentUser, fail, myAlumnoIds, myAlumnos, respond, route } from './helpers'
 
@@ -74,12 +82,38 @@ export const reportesHandlers = [
         alumnoNombre: db.alumnos.find((a) => a.id === r.alumnoId)?.nombre ?? '',
       }))
       .sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite))
+    const sesionesHoy = db.horarios
+      .filter((h) => ids.has(h.alumnoId) && h.dia === diaSemana(hoy))
+      .sort((a, b) => a.hora.localeCompare(b.hora))
+      .slice(0, 3)
+      .map((h) => ({
+        id: h.id,
+        hora: h.hora,
+        duracionMin: h.duracionMin,
+        alumnoNombre: db.alumnos.find((a) => a.id === h.alumnoId)?.nombre ?? '',
+        sedeNombre: db.sedes.find((s) => s.id === h.sedeId)?.nombre ?? '',
+      }))
+    const desdeFaltas = addDays(hoy, -14)
+    const alumnosConFaltas = activos
+      .map((a) => ({
+        id: a.id,
+        nombre: a.nombre,
+        faltas: db.asistencias.filter(
+          (x) =>
+            x.alumnoId === a.id && x.estado === 'falto' && x.fecha >= desdeFaltas && x.fecha <= hoy,
+        ).length,
+      }))
+      .filter((a) => a.faltas >= 2)
+      .sort((a, b) => b.faltas - a.faltas)
+      .slice(0, 3)
     const data: DashboardData = {
       alumnosActivos: activos.length,
       asistenciaSemanal,
       asistenciaSemanalPct: porcentajeAsistencia(semana.map((a) => a.estado)),
       sinMedicion30d,
       retosPorCumplir,
+      sesionesHoy,
+      alumnosConFaltas,
     }
     return respond(data)
   }),

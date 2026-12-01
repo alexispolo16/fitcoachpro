@@ -8,6 +8,14 @@ export interface DashboardData {
   asistenciaSemanalPct: number | null
   sinMedicion30d: Alumno[]
   retosPorCumplir: Array<Reto & { alumnoNombre: string }>
+  sesionesHoy: Array<{
+    id: string
+    hora: string
+    duracionMin: number
+    alumnoNombre: string
+    sedeNombre: string
+  }>
+  alumnosConFaltas: Array<{ id: string; nombre: string; faltas: number }>
 }
 
 export interface PeriodoStats {

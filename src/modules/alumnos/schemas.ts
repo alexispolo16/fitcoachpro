@@ -1,30 +1,21 @@
 import { z } from 'zod'
-import { numOpt } from '@/shared/utils/zod'
+import { hoyISO } from '@/shared/utils/format'
+import { celularOpt, correo, nombre, numOpt, parrafoOpt } from '@/shared/utils/zod'
 
 export const alumnoSchema = z.object({
-  nombre: z.string().trim().min(3, 'Escribe el nombre completo.').max(80, 'Máximo 80 caracteres.'),
-  email: z
-    .string()
-    .min(1, 'Escribe el correo.')
-    .email('Escribe un correo válido, por ejemplo nombre@correo.com.'),
-  telefono: z
-    .string()
-    .trim()
-    .regex(/^(\+?593|0)?9\d{8}$/, 'Usa un celular de Ecuador, por ejemplo 0991234567.')
-    .or(z.literal(''))
-    .optional(),
+  nombre: nombre('El nombre', 3, 80),
+  email: correo,
+  telefono: celularOpt,
   fechaNacimiento: z
     .string()
-    .refine(
-      (v) => !v || new Date(v) < new Date(),
-      'La fecha de nacimiento debe estar en el pasado.',
-    )
+    .refine((v) => !v || v < hoyISO(), 'La fecha de nacimiento debe estar en el pasado.')
+    .refine((v) => !v || v >= '1900-01-01', 'Revisa la fecha de nacimiento.')
     .optional(),
   sexo: z.enum(['hombre', 'mujer'], { errorMap: () => ({ message: 'Elige el sexo.' }) }),
   objetivo: z.enum(['bajar_peso', 'ganar_musculo', 'tonificar', 'rendimiento', 'salud'], {
     errorMap: () => ({ message: 'Elige un objetivo.' }),
   }),
-  condicionInicial: z.string().max(400, 'Máximo 400 caracteres.').optional(),
+  condicionInicial: parrafoOpt('La condición inicial', 400),
   pesoObjetivo: numOpt('Peso objetivo', 30, 500),
 })
 

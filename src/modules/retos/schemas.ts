@@ -1,20 +1,14 @@
 import { z } from 'zod'
 import { hoyISO } from '@/shared/utils/format'
+import { numReq, texto } from '@/shared/utils/zod'
 
 export const retoSchema = z.object({
   alumnoId: z.string().min(1, 'Elige un alumno.'),
-  titulo: z
-    .string()
-    .trim()
-    .min(4, 'Describe el reto (mínimo 4 caracteres).')
-    .max(80, 'Máximo 80 caracteres.'),
+  titulo: texto('El reto', 4, 80),
   metrica: z.enum(['kg', 'km', 'reps', 'min'], {
     errorMap: () => ({ message: 'Elige la unidad.' }),
   }),
-  valorMeta: z.coerce
-    .number({ invalid_type_error: 'Escribe la meta.' })
-    .positive('La meta debe ser mayor que 0.')
-    .max(10000, 'Revisa este valor.'),
+  valorMeta: numReq('La meta', 0.01, 10000),
   fechaLimite: z
     .string()
     .min(1, 'Elige la fecha límite.')
@@ -23,8 +17,5 @@ export const retoSchema = z.object({
 export type RetoFormValues = z.input<typeof retoSchema>
 
 export const progresoSchema = z.object({
-  valorActual: z.coerce
-    .number({ invalid_type_error: 'Escribe un número.' })
-    .min(0, 'No puede ser negativo.')
-    .max(10000, 'Revisa este valor.'),
+  valorActual: numReq('El valor', 0, 10000),
 })

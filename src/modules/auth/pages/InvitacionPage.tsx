@@ -54,10 +54,20 @@ export default function InvitacionPage() {
             error={errors.password?.message}
             hint="Mínimo 8 caracteres, con letras y números."
           >
-            <Input type="password" autoComplete="new-password" {...register('password')} />
+            <Input
+              type="password"
+              maxLength={64}
+              autoComplete="new-password"
+              {...register('password')}
+            />
           </FormField>
           <FormField label="Repite la contraseña" error={errors.confirmar?.message}>
-            <Input type="password" autoComplete="new-password" {...register('confirmar')} />
+            <Input
+              type="password"
+              maxLength={64}
+              autoComplete="new-password"
+              {...register('confirmar')}
+            />
           </FormField>
           {aceptar.isError && (
             <p role="alert" className="text-sm font-medium text-destructive">

@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, Plus } from 'lucide-react'
+import { AlertTriangle, Clock, Plus, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useUsoPlan } from '@/modules/admin/hooks'
@@ -134,7 +134,63 @@ export default function DashboardPage() {
               </Card>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="size-4" aria-hidden /> Próximas sesiones hoy
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {d.sesionesHoy.length === 0 ? (
+                    <p className="py-4 text-sm text-muted-foreground">Hoy no tienes sesiones.</p>
+                  ) : (
+                    <ul className="divide-y">
+                      {d.sesionesHoy.map((s) => (
+                        <li key={s.id} className="flex items-center gap-3 py-2.5">
+                          <span className="num w-14 shrink-0 text-2xl">{s.hora}</span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{s.alumnoNombre}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {s.sedeNombre} · {s.duracionMin} min
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <AlertTriangle className="size-4 text-warning" aria-hidden /> Alumnos con faltas
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {d.alumnosConFaltas.length === 0 ? (
+                    <p className="py-4 text-sm text-muted-foreground">
+                      Nadie acumula faltas en los últimos 14 días.
+                    </p>
+                  ) : (
+                    <ul className="divide-y">
+                      {d.alumnosConFaltas.map((a) => (
+                        <li key={a.id} className="flex items-center gap-3 py-2">
+                          <Avatar nombre={a.nombre} className="size-9 text-base" />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold">{a.nombre}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {a.faltas} faltas en 14 días
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
+
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -169,7 +225,7 @@ export default function DashboardPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <CalendarClock className="size-4" aria-hidden /> Retos por cumplirse (14 días)
+                    <Trophy className="size-4" aria-hidden /> Retos por cumplirse (14 días)
                   </CardTitle>
                   <span className="num text-3xl leading-none">{d.retosPorCumplir.length}</span>
                 </CardHeader>

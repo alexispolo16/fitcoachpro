@@ -55,7 +55,7 @@ function Editor({
 
   const cambiar = (id: string, patch: Partial<Comida>) =>
     setComidas((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)))
-  const num = (v: string) => (v === '' ? NaN : Number(v))
+  const num = (v: string) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))
 
   const copiarAlResto = () => {
     setComidas((cs) => [
@@ -104,6 +104,8 @@ function Editor({
           }
         >
           <Input
+            mask="texto"
+            maxLength={200}
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
             placeholder="Ej.: subimos proteína por el aumento de carga"
@@ -155,6 +157,8 @@ function Editor({
             <div className="col-span-4 md:order-none md:col-span-1">
               <FormField label="Descripción">
                 <Input
+                  mask="texto"
+                  maxLength={200}
                   value={c.descripcion}
                   onChange={(e) => cambiar(c.id, { descripcion: e.target.value })}
                 />

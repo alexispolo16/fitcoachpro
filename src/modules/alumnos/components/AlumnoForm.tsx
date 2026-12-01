@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { FormField } from '@/shared/components/FormField'
 import { Button } from '@/shared/components/ui/button'
 import { Input, Select, Textarea } from '@/shared/components/ui/input'
+import { hoyISO } from '@/shared/utils/format'
 import { alumnosApi } from '../api'
 import { alumnoSchema, type AlumnoFormValues } from '../schemas'
 import { OBJETIVOS, SEXOS, type Alumno, type AlumnoInput } from '../types'
@@ -52,21 +53,29 @@ export function AlumnoForm({ alumno, saving, serverEmailError, onSubmit, onCance
       noValidate
     >
       <FormField label="Nombre completo" error={errors.nombre?.message}>
-        <Input autoComplete="off" {...register('nombre')} />
+        <Input mask="nombre" maxLength={80} autoComplete="off" {...register('nombre')} />
       </FormField>
       <FormField label="Correo" error={errors.email?.message ?? serverEmailError}>
-        <Input type="email" autoComplete="off" {...emailReg} />
+        <Input type="email" mask="email" maxLength={120} autoComplete="off" {...emailReg} />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Celular" error={errors.telefono?.message} hint="Opcional">
-          <Input type="tel" inputMode="tel" {...register('telefono')} />
+          <Input
+            type="tel"
+            inputMode="tel"
+            mask="telefono"
+            maxLength={13}
+            autoComplete="tel"
+            placeholder="0991234567"
+            {...register('telefono')}
+          />
         </FormField>
         <FormField
           label="Fecha de nacimiento"
           error={errors.fechaNacimiento?.message}
           hint="Opcional"
         >
-          <Input type="date" {...register('fechaNacimiento')} />
+          <Input type="date" min="1900-01-01" max={hoyISO()} {...register('fechaNacimiento')} />
         </FormField>
       </div>
       <FormField
@@ -107,7 +116,7 @@ export function AlumnoForm({ alumno, saving, serverEmailError, onSubmit, onCance
         error={errors.condicionInicial?.message}
         hint="Lesiones, experiencia, restricciones médicas."
       >
-        <Textarea {...register('condicionInicial')} />
+        <Textarea maxLength={400} {...register('condicionInicial')} />
       </FormField>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={onCancel}>

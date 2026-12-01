@@ -10,27 +10,17 @@ import { FormField } from '@/shared/components/FormField'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog'
-import { Input, Textarea } from '@/shared/components/ui/input'
+import { Input } from '@/shared/components/ui/input'
 import { formatUSD } from '@/shared/utils/format'
+import { entero, nombre, numReq, texto } from '@/shared/utils/zod'
 import { useGuardarPlan, usePlanes } from '../hooks'
 import type { Plan } from '../types'
 
 const schema = z.object({
-  nombre: z.string().trim().min(3, 'Escribe el nombre del plan.').max(30, 'Máximo 30 caracteres.'),
-  precioMensual: z.coerce
-    .number({ invalid_type_error: 'Escribe el precio.' })
-    .min(0, 'El precio no puede ser negativo.')
-    .max(1000, 'Revisa el precio.'),
-  limiteAlumnos: z.coerce
-    .number({ invalid_type_error: 'Escribe el límite.' })
-    .int('Usa un número entero.')
-    .min(1, 'Mínimo 1 alumno.')
-    .max(10000, 'Revisa el límite.'),
-  descripcion: z
-    .string()
-    .trim()
-    .min(5, 'Describe brevemente el plan.')
-    .max(120, 'Máximo 120 caracteres.'),
+  nombre: nombre('El nombre del plan', 3, 30),
+  precioMensual: numReq('El precio', 0, 1000),
+  limiteAlumnos: entero('El límite', 1, 10000),
+  descripcion: texto('La descripción', 5, 120),
 })
 type Values = z.input<typeof schema>
 
@@ -76,18 +66,32 @@ function PlanDialog({
           )}
         >
           <FormField label="Nombre" error={errors.nombre?.message}>
-            <Input {...register('nombre')} />
+            <Input mask="nombre" maxLength={30} {...register('nombre')} />
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Precio mensual (USD)" error={errors.precioMensual?.message}>
-              <Input type="number" step="0.01" inputMode="decimal" {...register('precioMensual')} />
+              <Input
+                type="number"
+                step="0.01"
+                min={0}
+                max={1000}
+                inputMode="decimal"
+                {...register('precioMensual')}
+              />
             </FormField>
             <FormField label="Límite de alumnos" error={errors.limiteAlumnos?.message}>
-              <Input type="number" inputMode="numeric" {...register('limiteAlumnos')} />
+              <Input
+                type="number"
+                step={1}
+                min={1}
+                max={10000}
+                inputMode="numeric"
+                {...register('limiteAlumnos')}
+              />
             </FormField>
           </div>
           <FormField label="Descripción" error={errors.descripcion?.message}>
-            <Textarea {...register('descripcion')} />
+            <Input mask="texto" maxLength={120} {...register('descripcion')} />
           </FormField>
           <Button type="submit" variant="accent" className="w-full" disabled={guardar.isPending}>
             {guardar.isPending ? 'Guardando…' : 'Guardar plan'}

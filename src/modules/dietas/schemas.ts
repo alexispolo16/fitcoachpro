@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { texto } from '@/shared/utils/zod'
 
 const macro = (label: string, max: number) =>
   z
@@ -10,7 +11,7 @@ export const comidaSchema = z.object({
   id: z.string(),
   dia: z.number().int().min(1).max(7),
   tipo: z.enum(['Desayuno', 'Colación AM', 'Almuerzo', 'Colación PM', 'Cena']),
-  descripcion: z.string().trim().min(3, 'Describe la comida.').max(200, 'Máximo 200 caracteres.'),
+  descripcion: texto('La comida', 3, 200),
   porciones: z
     .number({ invalid_type_error: 'Porciones: escribe un número.' })
     .min(0.5, 'Porciones: mínimo 0,5.')
@@ -23,10 +24,6 @@ export const comidaSchema = z.object({
 
 export const planSchema = z.object({
   mes: z.string().regex(/^\d{4}-\d{2}$/, 'Elige el mes.'),
-  motivoCambio: z
-    .string()
-    .trim()
-    .min(5, 'Explica el motivo del cambio (mínimo 5 caracteres).')
-    .max(200, 'Máximo 200 caracteres.'),
+  motivoCambio: texto('El motivo del cambio', 5, 200),
   comidas: z.array(comidaSchema).min(1, 'Añade al menos una comida.'),
 })

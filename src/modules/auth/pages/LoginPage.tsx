@@ -39,10 +39,21 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit((v) => login.mutate(v))} className="space-y-4" noValidate>
         <FormField label="Correo" error={errors.email?.message}>
-          <Input type="email" autoComplete="email" {...register('email')} />
+          <Input
+            type="email"
+            mask="email"
+            maxLength={120}
+            autoComplete="email"
+            {...register('email')}
+          />
         </FormField>
         <FormField label="Contraseña" error={errors.password?.message}>
-          <Input type="password" autoComplete="current-password" {...register('password')} />
+          <Input
+            type="password"
+            maxLength={64}
+            autoComplete="current-password"
+            {...register('password')}
+          />
         </FormField>
         {login.isError && (
           <p

@@ -71,17 +71,24 @@ function SedeDialog({
           )}
         >
           <FormField label="Nombre" error={errors.nombre?.message}>
-            <Input {...register('nombre')} />
+            <Input mask="texto" maxLength={60} {...register('nombre')} />
           </FormField>
           <FormField label="Dirección" error={errors.direccion?.message}>
-            <Input {...register('direccion')} />
+            <Input mask="texto" maxLength={120} {...register('direccion')} />
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Ciudad" error={errors.ciudad?.message}>
-              <Input {...register('ciudad')} />
+              <Input mask="nombre" maxLength={40} {...register('ciudad')} />
             </FormField>
             <FormField label="Capacidad" error={errors.capacidad?.message} hint="Alumnos a la vez">
-              <Input type="number" inputMode="numeric" {...register('capacidad')} />
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={200}
+                step={1}
+                {...register('capacidad')}
+              />
             </FormField>
           </div>
           <Button type="submit" variant="accent" className="w-full" disabled={guardar.isPending}>

@@ -65,7 +65,7 @@ function DiaCard({
     <section className="rounded-lg border bg-surface" aria-label={`Día ${index + 1}`}>
       <div className="grid gap-3 border-b p-4 sm:grid-cols-[1fr_11rem_auto] sm:items-end">
         <FormField label="Nombre del día" error={diaErr?.nombre?.message}>
-          <Input {...register(`dias.${index}.nombre`)} />
+          <Input mask="texto" maxLength={40} {...register(`dias.${index}.nombre`)} />
         </FormField>
         <FormField label="Día de la semana">
           <Select {...register(`dias.${index}.diaSemana`)}>
@@ -117,10 +117,24 @@ function DiaCard({
                 </FormField>
               </div>
               <FormField label="Series" error={e?.series?.message}>
-                <Input type="number" inputMode="numeric" {...register(`${base}.series`)} />
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={20}
+                  step={1}
+                  {...register(`${base}.series`)}
+                />
               </FormField>
               <FormField label="Reps" error={e?.repeticiones?.message}>
-                <Input type="number" inputMode="numeric" {...register(`${base}.repeticiones`)} />
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={200}
+                  step={1}
+                  {...register(`${base}.repeticiones`)}
+                />
               </FormField>
               <FormField label="Kg" error={e?.cargaKg?.message}>
                 <Input
@@ -131,7 +145,14 @@ function DiaCard({
                 />
               </FormField>
               <FormField label="Desc. (s)" error={e?.descansoSeg?.message}>
-                <Input type="number" inputMode="numeric" {...register(`${base}.descansoSeg`)} />
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={600}
+                  step={1}
+                  {...register(`${base}.descansoSeg`)}
+                />
               </FormField>
               <Button
                 variant="ghost"
@@ -206,7 +227,7 @@ function Builder({ inicial, id }: { inicial?: RutinaFormValues; id?: string }) {
     >
       <div className="grid gap-4 rounded-lg border bg-surface p-4 md:grid-cols-2">
         <FormField label="Nombre de la rutina" error={errors.nombre?.message}>
-          <Input {...register('nombre')} />
+          <Input mask="texto" maxLength={80} {...register('nombre')} />
         </FormField>
         <div className="flex items-end">
           <Controller
@@ -222,7 +243,7 @@ function Builder({ inicial, id }: { inicial?: RutinaFormValues; id?: string }) {
         </div>
         <div className="md:col-span-2">
           <FormField label="Descripción" error={errors.descripcion?.message} hint="Opcional">
-            <Textarea {...register('descripcion')} />
+            <Textarea maxLength={300} {...register('descripcion')} />
           </FormField>
         </div>
       </div>

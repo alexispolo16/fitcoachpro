@@ -66,7 +66,7 @@ export function EjercicioDialog({ open, onOpenChange, ejercicio }: Props) {
           )}
         >
           <FormField label="Nombre" error={errors.nombre?.message}>
-            <Input autoComplete="off" {...register('nombre')} />
+            <Input mask="texto" maxLength={80} autoComplete="off" {...register('nombre')} />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Grupo muscular" error={errors.grupoMuscular?.message}>

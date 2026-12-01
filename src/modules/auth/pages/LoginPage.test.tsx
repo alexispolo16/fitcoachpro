@@ -25,7 +25,7 @@ describe('LoginPage', () => {
   it('muestra errores de validación en español', async () => {
     setup()
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(await screen.findByText('Escribe tu correo.')).toBeInTheDocument()
+    expect(await screen.findByText('Escribe el correo.')).toBeInTheDocument()
     expect(screen.getByText('Escribe tu contraseña.')).toBeInTheDocument()
     expect(authApi.login).not.toHaveBeenCalled()
   })

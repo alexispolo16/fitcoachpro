@@ -1,11 +1,8 @@
 import { z } from 'zod'
+import { entero, numReq, parrafoOpt, texto, urlOpt } from '@/shared/utils/zod'
 
 export const ejercicioSchema = z.object({
-  nombre: z
-    .string()
-    .trim()
-    .min(3, 'Escribe el nombre del ejercicio.')
-    .max(80, 'Máximo 80 caracteres.'),
+  nombre: texto('El ejercicio', 3, 80),
   grupoMuscular: z.enum(
     ['pecho', 'espalda', 'piernas', 'gluteos', 'hombros', 'brazos', 'core', 'cardio'],
     {
@@ -15,48 +12,30 @@ export const ejercicioSchema = z.object({
   equipo: z.enum(['barra', 'mancuernas', 'maquina', 'polea', 'peso_corporal', 'otro'], {
     errorMap: () => ({ message: 'Elige el equipo.' }),
   }),
-  imagenUrl: z
-    .string()
-    .url('Escribe una URL válida que empiece con https://')
-    .or(z.literal(''))
-    .optional(),
-  videoUrl: z
-    .string()
-    .url('Escribe una URL válida que empiece con https://')
-    .or(z.literal(''))
-    .optional(),
+  imagenUrl: urlOpt,
+  videoUrl: urlOpt,
 })
 export type EjercicioFormValues = z.infer<typeof ejercicioSchema>
-
-const entero = (label: string, min: number, max: number) =>
-  z.coerce
-    .number({ invalid_type_error: `${label}: escribe un número.` })
-    .int(`${label}: usa un número entero.`)
-    .min(min, `${label}: mínimo ${min}.`)
-    .max(max, `${label}: máximo ${max}.`)
 
 export const ejercicioRutinaSchema = z.object({
   id: z.string(),
   ejercicioId: z.string().min(1, 'Elige un ejercicio.'),
   series: entero('Series', 1, 20),
   repeticiones: entero('Reps', 1, 200),
-  cargaKg: z.coerce
-    .number({ invalid_type_error: 'Carga: escribe un número.' })
-    .min(0, 'Carga: mínimo 0.')
-    .max(1000, 'Carga: máximo 1000.'),
+  cargaKg: numReq('Carga', 0, 1000),
   descansoSeg: entero('Descanso', 0, 600),
 })
 
 export const rutinaSchema = z.object({
-  nombre: z.string().trim().min(3, 'Ponle un nombre a la rutina.').max(80, 'Máximo 80 caracteres.'),
-  descripcion: z.string().max(300, 'Máximo 300 caracteres.').optional(),
+  nombre: texto('La rutina', 3, 80),
+  descripcion: parrafoOpt('La descripción', 300),
   esPlantilla: z.boolean(),
   dias: z
     .array(
       z.object({
         id: z.string(),
-        nombre: z.string().trim().min(1, 'Nombra el día.'),
-        diaSemana: z.coerce.number().int().min(1).max(7),
+        nombre: texto('El día', 1, 40),
+        diaSemana: entero('El día', 1, 7),
         ejercicios: z.array(ejercicioRutinaSchema).min(1, 'Añade al menos un ejercicio al día.'),
       }),
     )

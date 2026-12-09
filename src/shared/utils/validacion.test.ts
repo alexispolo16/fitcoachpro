@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { alumnoSchema } from '@/modules/alumnos/schemas'
+import { sedeSchema } from '@/modules/agenda/schemas'
+import { registroSchema } from '@/modules/auth/schemas'
 import { progresoSchema } from '@/modules/retos/schemas'
+import { ejercicioRutinaSchema, ejercicioSchema } from '@/modules/rutinas/schemas'
 import { sanitize } from './mask'
 import { entero, numOpt, numReq } from './zod'
 
@@ -67,5 +70,57 @@ describe('alumno', () => {
     expect(alumnoSchema.safeParse({ ...ok, telefono: '09912abc' }).success).toBe(false)
     expect(alumnoSchema.safeParse({ ...ok, nombre: 'Ana 123' }).success).toBe(false)
     expect(alumnoSchema.safeParse({ ...ok, email: 'ana@' }).success).toBe(false)
+  })
+})
+
+describe('registro de entrenador (RF01)', () => {
+  const ok = {
+    nombre: 'Carlos Mendoza',
+    email: 'carlos@correo.com',
+    telefono: '0991234567',
+    especialidad: 'Hipertrofia',
+    password: 'Clave1234',
+    confirmar: 'Clave1234',
+    planId: 'plan-pro',
+  }
+  it('exige celular y especialidad', () => {
+    expect(registroSchema.safeParse(ok).success).toBe(true)
+    expect(registroSchema.safeParse({ ...ok, telefono: '' }).success).toBe(false)
+    expect(registroSchema.safeParse({ ...ok, telefono: '12345' }).success).toBe(false)
+    expect(registroSchema.safeParse({ ...ok, especialidad: '' }).success).toBe(false)
+  })
+})
+
+describe('campos opcionales del PDF', () => {
+  it('descripción de ejercicio, notas de rutina y horario de atención de sede', () => {
+    const ej = {
+      nombre: 'Press banca',
+      grupoMuscular: 'pecho',
+      equipo: 'barra',
+      descripcion: 'Espalda pegada al banco.',
+    }
+    expect(ejercicioSchema.safeParse(ej).success).toBe(true)
+    expect(ejercicioSchema.safeParse({ ...ej, descripcion: 'x'.repeat(301) }).success).toBe(false)
+    const sede = {
+      nombre: 'Sede Norte',
+      direccion: 'Av. Principal 123',
+      ciudad: 'Quito',
+      capacidad: 5,
+    }
+    expect(sedeSchema.safeParse({ ...sede, horarioAtencion: 'Lun–Vie 06:00–21:00' }).success).toBe(
+      true,
+    )
+    expect(sedeSchema.safeParse({ ...sede, horarioAtencion: '<b>' }).success).toBe(false)
+    expect(sedeSchema.safeParse(sede).success).toBe(true)
+    const fila = {
+      id: 'x',
+      ejercicioId: 'e1',
+      series: 3,
+      repeticiones: 10,
+      cargaKg: 0,
+      descansoSeg: 60,
+    }
+    expect(ejercicioRutinaSchema.safeParse({ ...fila, notas: 'Tempo lento' }).success).toBe(true)
+    expect(ejercicioRutinaSchema.safeParse({ ...fila, notas: '{x}' }).success).toBe(false)
   })
 })

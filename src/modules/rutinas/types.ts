@@ -33,6 +33,7 @@ export interface Ejercicio {
   equipo: Equipo
   imagenUrl?: string
   videoUrl?: string
+  descripcion?: string
 }
 
 export type EjercicioInput = Omit<Ejercicio, 'id' | 'entrenadorId'>
@@ -44,6 +45,7 @@ export interface EjercicioRutina {
   repeticiones: number
   cargaKg: number
   descansoSeg: number
+  notas?: string
 }
 
 export interface DiaRutina {

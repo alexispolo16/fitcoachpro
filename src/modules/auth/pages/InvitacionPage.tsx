@@ -38,7 +38,12 @@ export default function InvitacionPage() {
       {info.isLoading ? (
         <Skeleton className="h-40 w-full" />
       ) : info.isError ? (
-        <ErrorState error={info.error} />
+        <div className="space-y-3">
+          <ErrorState error={info.error} />
+          <p className="text-center text-sm text-muted-foreground">
+            Pide a tu entrenador que genere un enlace nuevo desde tu ficha.
+          </p>
+        </div>
       ) : (
         <form
           onSubmit={handleSubmit((v) => aceptar.mutate(v.password))}

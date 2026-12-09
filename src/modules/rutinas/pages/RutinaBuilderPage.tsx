@@ -31,6 +31,7 @@ const nuevoEjercicio = () => ({
   repeticiones: 10,
   cargaKg: 0,
   descansoSeg: 60,
+  notas: '',
 })
 const nuevoDia = (n: number) => ({
   id: newId(),
@@ -154,6 +155,16 @@ function DiaCard({
                   {...register(`${base}.descansoSeg`)}
                 />
               </FormField>
+              <div className="col-span-4 sm:col-span-full">
+                <FormField label="Notas" error={e?.notas?.message}>
+                  <Input
+                    mask="texto"
+                    maxLength={120}
+                    placeholder="Opcional. Ej. tempo lento, pausa abajo"
+                    {...register(`${base}.notas`)}
+                  />
+                </FormField>
+              </div>
               <Button
                 variant="ghost"
                 size="icon"

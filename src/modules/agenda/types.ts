@@ -8,6 +8,8 @@ export interface Sede {
   ciudad: string
   /** Alumnos simultáneos que admite la sede */
   capacidad: number
+  /** Horario de atención de la sede, p. ej. «Lun–Vie 06:00–21:00» */
+  horarioAtencion?: string
 }
 
 export type SedeInput = Omit<Sede, 'id' | 'entrenadorId'>

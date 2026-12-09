@@ -1,6 +1,10 @@
 import { http } from 'msw'
+import { hoyISO } from '@/shared/utils/format'
 import { db, persist, uid } from '../db'
 import { currentUser, fail, publicUser, respond, route, tokenFor } from './helpers'
+
+const MSG_VENCIDA = 'Este enlace de invitación venció. Pide a tu entrenador que te envíe uno nuevo.'
+const venció = (inv: { expiraEn?: string }) => !!inv.expiraEn && inv.expiraEn < hoyISO()
 
 export const authHandlers = [
   http.post(route('/auth/login'), async ({ request }) => {
@@ -11,9 +15,11 @@ export const authHandlers = [
   }),
 
   http.post(route('/auth/register'), async ({ request }) => {
-    const { nombre, email, password, planId } = (await request.json()) as {
+    const { nombre, email, telefono, especialidad, password, planId } = (await request.json()) as {
       nombre: string
       email: string
+      telefono?: string
+      especialidad?: string
       password: string
       planId?: string
     }
@@ -26,6 +32,8 @@ export const authHandlers = [
       id,
       nombre,
       email,
+      telefono,
+      especialidad,
       planId: db.planes.some((p) => p.id === planId) ? planId! : 'plan-basico',
       estado: 'pendiente_pago' as const,
       creadoEn: new Date().toISOString().slice(0, 10),
@@ -45,6 +53,7 @@ export const authHandlers = [
     const inv = db.invitaciones.find((i) => i.token === params.token)
     const a = db.alumnos.find((x) => x.id === inv?.alumnoId)
     if (!inv || !a) return fail(404, 'Este enlace de invitación no es válido o ya fue usado.')
+    if (venció(inv)) return fail(410, MSG_VENCIDA)
     const t = db.users.find((x) => x.id === a.entrenadorId)
     return respond({ alumnoNombre: a.nombre, email: a.email, entrenadorNombre: t?.nombre ?? '' })
   }),
@@ -54,6 +63,7 @@ export const authHandlers = [
     const inv = db.invitaciones.find((i) => i.token === params.token)
     const a = db.alumnos.find((x) => x.id === inv?.alumnoId)
     if (!inv || !a) return fail(404, 'Este enlace de invitación no es válido o ya fue usado.')
+    if (venció(inv)) return fail(410, MSG_VENCIDA)
     let u = db.users.find((x) => x.alumnoId === a.id)
     if (u) u.password = password
     else {

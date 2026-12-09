@@ -33,6 +33,10 @@ export interface Entrenador {
   email: string
   planId: ID
   estado: EstadoEntrenador
+  telefono?: string
+  especialidad?: string
+  /** El administrador rechazó el último comprobante; el entrenador debe enviar otro. */
+  pagoRechazado?: boolean
   /** Referencia o nº de comprobante que informó el entrenador. */
   referenciaPago?: string
   pagoReportadoEn?: string

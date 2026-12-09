@@ -1,11 +1,12 @@
 import { z } from 'zod'
-import { entero, nombre, texto } from '@/shared/utils/zod'
+import { entero, nombre, texto, textoOpt } from '@/shared/utils/zod'
 
 export const sedeSchema = z.object({
   nombre: texto('El nombre de la sede', 3, 60),
   direccion: texto('La dirección', 5, 120),
   ciudad: nombre('La ciudad', 2, 40),
   capacidad: entero('La capacidad', 1, 200),
+  horarioAtencion: textoOpt('El horario de atención', 60),
 })
 export type SedeFormValues = z.input<typeof sedeSchema>
 

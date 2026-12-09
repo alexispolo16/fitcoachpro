@@ -6,7 +6,7 @@ import { errorMessage } from '@/shared/api/client'
 import { FormField } from '@/shared/components/FormField'
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog'
-import { Input, Select } from '@/shared/components/ui/input'
+import { Input, Select, Textarea } from '@/shared/components/ui/input'
 import { useGuardarEjercicio } from '../hooks'
 import { ejercicioSchema, type EjercicioFormValues } from '../schemas'
 import { EQUIPOS, GRUPOS, type Ejercicio } from '../types'
@@ -17,7 +17,7 @@ interface Props {
   ejercicio?: Ejercicio | null
 }
 
-const vacio = { nombre: '', imagenUrl: '', videoUrl: '' }
+const vacio = { nombre: '', descripcion: '', imagenUrl: '', videoUrl: '' }
 
 export function EjercicioDialog({ open, onOpenChange, ejercicio }: Props) {
   const guardar = useGuardarEjercicio()
@@ -36,6 +36,7 @@ export function EjercicioDialog({ open, onOpenChange, ejercicio }: Props) {
             nombre: ejercicio.nombre,
             grupoMuscular: ejercicio.grupoMuscular,
             equipo: ejercicio.equipo,
+            descripcion: ejercicio.descripcion ?? '',
             imagenUrl: ejercicio.imagenUrl ?? '',
             videoUrl: ejercicio.videoUrl ?? '',
           }
@@ -94,6 +95,13 @@ export function EjercicioDialog({ open, onOpenChange, ejercicio }: Props) {
               </Select>
             </FormField>
           </div>
+          <FormField
+            label="Descripción"
+            error={errors.descripcion?.message}
+            hint="Opcional. Cómo se ejecuta, puntos clave."
+          >
+            <Textarea maxLength={300} {...register('descripcion')} />
+          </FormField>
           <FormField label="Imagen (URL)" error={errors.imagenUrl?.message} hint="Opcional">
             <Input type="url" inputMode="url" {...register('imagenUrl')} />
           </FormField>

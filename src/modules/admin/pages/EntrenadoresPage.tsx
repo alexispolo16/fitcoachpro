@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Power } from 'lucide-react'
+import { AlertTriangle, Check, Power, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { errorMessage } from '@/shared/api/client'
@@ -89,6 +89,16 @@ export default function EntrenadoresPage() {
                         <p className="text-xs text-muted-foreground">
                           {e.email} · desde {formatFecha(e.creadoEn)}
                         </p>
+                        {(e.especialidad || e.telefono) && (
+                          <p className="text-xs text-muted-foreground">
+                            {[e.especialidad, e.telefono].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
+                        {e.estado === 'pendiente_pago' && e.pagoRechazado && (
+                          <p className="text-xs font-medium text-destructive">
+                            Último comprobante rechazado
+                          </p>
+                        )}
                         {e.referenciaPago && (
                           <p className="text-xs text-muted-foreground">
                             Comprobante: <span className="font-medium">{e.referenciaPago}</span>
@@ -149,7 +159,18 @@ export default function EntrenadoresPage() {
                             {e.estado === 'suspendido' ? 'Activar' : 'Aprobar'}
                           </Button>
                         )}
-                        {e.estado !== 'suspendido' && (
+                        {e.estado === 'por_verificar' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={estado.isPending}
+                            onClick={() => aplicar(e.id, 'pendiente_pago', 'Comprobante rechazado')}
+                          >
+                            <X className="mr-1 size-4" aria-hidden />
+                            Rechazar
+                          </Button>
+                        )}
+                        {e.estado !== 'suspendido' && e.estado !== 'por_verificar' && (
                           <Button
                             size="sm"
                             variant="outline"

@@ -46,6 +46,13 @@ export const adminHandlers = [
     const { estado } = (await request.json()) as { estado: Entrenador['estado'] }
     if (!['pendiente_pago', 'por_verificar', 'activo', 'suspendido'].includes(estado))
       return fail(400, 'Estado no válido.')
+    // Rechazar un comprobante: vuelve a pendiente de pago y se limpia la referencia.
+    if (estado === 'pendiente_pago' && e.estado === 'por_verificar') {
+      e.pagoRechazado = true
+      e.referenciaPago = undefined
+      e.pagoReportadoEn = undefined
+    }
+    if (estado === 'activo') e.pagoRechazado = false
     e.estado = estado
     persist()
     return respond({ ...e, alumnosActivos: activosDe(e.id) })
@@ -59,6 +66,7 @@ export const adminHandlers = [
     if (!referencia?.trim())
       return fail(400, 'Escribe la referencia del comprobante.', 'referencia')
     e.referenciaPago = referencia.trim()
+    e.pagoRechazado = false
     e.pagoReportadoEn = new Date().toISOString().slice(0, 10)
     if (e.estado === 'pendiente_pago' || e.estado === 'suspendido') e.estado = 'por_verificar'
     persist()

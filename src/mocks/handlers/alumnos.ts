@@ -1,5 +1,6 @@
 import { http } from 'msw'
 import type { Alumno } from '@/modules/alumnos/types'
+import { addDays, hoyISO } from '@/shared/utils/format'
 import { db, persist, uid } from '../db'
 import { currentUser, fail, myAlumnos, respond, route } from './helpers'
 
@@ -90,7 +91,7 @@ export const alumnosHandlers = [
     if (!a) return fail(404, 'El alumno no existe.')
     const token = uid('inv')
     db.invitaciones = db.invitaciones.filter((i) => i.alumnoId !== a.id)
-    db.invitaciones.push({ token, alumnoId: a.id })
+    db.invitaciones.push({ token, alumnoId: a.id, expiraEn: addDays(hoyISO(), 7) })
     a.invitado = true
     persist()
     return respond({ enlace: `${location.origin}/invitacion/${token}`, enviadoA: a.email })

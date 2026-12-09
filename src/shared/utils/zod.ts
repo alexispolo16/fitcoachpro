@@ -70,6 +70,22 @@ export const correo = z
   .max(120, 'Máximo 120 caracteres.')
   .email('Escribe un correo válido, por ejemplo nombre@correo.com.')
 
+/** Celular de Ecuador, obligatorio. */
+export const celular = z
+  .string({ required_error: 'Escribe tu celular.' })
+  .trim()
+  .min(1, 'Escribe tu celular.')
+  .regex(RE_CELULAR, 'Usa un celular de Ecuador, por ejemplo 0991234567.')
+
+/** Texto alfanumérico de una línea, opcional. */
+export const textoOpt = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label}: máximo ${max} caracteres.`)
+    .refine((v) => v === '' || RE_TEXTO.test(v), `${label}: contiene caracteres no permitidos.`)
+    .optional()
+
 /** Celular de Ecuador, opcional. */
 export const celularOpt = z
   .string()

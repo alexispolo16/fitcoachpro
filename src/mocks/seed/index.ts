@@ -36,7 +36,7 @@ export interface Database {
   retos: Reto[]
   insignias: Insignia[]
   cardio: SesionCardio[]
-  invitaciones: Array<{ token: string; alumnoId: string }>
+  invitaciones: Array<{ token: string; alumnoId: string; expiraEn?: string }>
 }
 
 // Generador pseudoaleatorio determinista: el seed es igual en cada recarga.
@@ -189,6 +189,8 @@ export function buildSeed(): Database {
       id: T1,
       nombre: 'Carlos Mendoza',
       email: 'entrenador@demo.com',
+      telefono: '0991234567',
+      especialidad: 'Hipertrofia y fuerza',
       planId: 'plan-pro',
       estado: 'activo' as const,
       creadoEn: addDays(hoy, -240),
@@ -197,6 +199,8 @@ export function buildSeed(): Database {
       id: 't2',
       nombre: 'Lucía Granda',
       email: 'lucia@demo.com',
+      telefono: '0987654321',
+      especialidad: 'Funcional y pérdida de peso',
       planId: 'plan-basico',
       estado: 'activo' as const,
       creadoEn: addDays(hoy, -90),
@@ -205,6 +209,8 @@ export function buildSeed(): Database {
       id: 't3',
       nombre: 'Andrés Salazar',
       email: 'andres@demo.com',
+      telefono: '0998877665',
+      especialidad: 'Rendimiento deportivo',
       planId: 'plan-pro',
       estado: 'por_verificar' as const,
       referenciaPago: 'TRF-004821',

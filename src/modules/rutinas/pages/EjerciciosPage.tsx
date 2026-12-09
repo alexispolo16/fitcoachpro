@@ -106,6 +106,9 @@ export default function EjerciciosPage() {
               <li key={e.id} className="flex items-center gap-2 rounded-lg border bg-surface p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{e.nombre}</p>
+                  {e.descripcion && (
+                    <p className="line-clamp-2 text-xs text-muted-foreground">{e.descripcion}</p>
+                  )}
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <Badge>{GRUPOS[e.grupoMuscular]}</Badge>
                     <Badge className="bg-transparent text-muted-foreground ring-1 ring-border">

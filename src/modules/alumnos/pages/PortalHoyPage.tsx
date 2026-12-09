@@ -122,6 +122,7 @@ export default function PortalHoyPage() {
                           >
                             {nombre}
                           </p>
+                          {e.notas && <p className="text-xs text-muted-foreground">{e.notas}</p>}
                           <p className="num mt-0.5 flex flex-wrap items-center gap-x-3 text-xl">
                             <span>
                               {e.series} × {e.repeticiones}

@@ -11,6 +11,8 @@ export interface Usuario {
   /** Solo ENTRENADOR: estado de su suscripción (ausente = activo). */
   estado?: 'pendiente_pago' | 'por_verificar' | 'activo' | 'suspendido'
   planId?: ID
+  /** Solo ENTRENADOR: el administrador rechazó el último comprobante. */
+  pagoRechazado?: boolean
 }
 
 export interface ApiError {

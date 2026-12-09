@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { contrasena as password, correo as email, nombre } from '@/shared/utils/zod'
+import { celular, contrasena as password, correo as email, nombre, texto } from '@/shared/utils/zod'
 
 export const loginSchema = z.object({
   email,
@@ -10,6 +10,8 @@ export const registroSchema = z
   .object({
     nombre: nombre('El nombre', 3, 80),
     email,
+    telefono: celular,
+    especialidad: texto('La especialidad', 3, 60),
     password,
     planId: z.string().min(1, 'Elige un plan.'),
     confirmar: z.string().min(1, 'Repite la contraseña.'),

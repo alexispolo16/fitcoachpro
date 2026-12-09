@@ -31,7 +31,14 @@ export function RutinaDiasView({ dias }: { dias: DiaRutina[] }) {
               <TBody>
                 {d.ejercicios.map((e) => (
                   <TR key={e.id}>
-                    <TD className="font-medium">{nombre(e.ejercicioId)}</TD>
+                    <TD className="font-medium">
+                      {nombre(e.ejercicioId)}
+                      {e.notas && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {e.notas}
+                        </span>
+                      )}
+                    </TD>
                     <TD className="num text-right">
                       {e.series} × {e.repeticiones}
                     </TD>

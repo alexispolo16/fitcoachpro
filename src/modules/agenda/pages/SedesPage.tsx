@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Clock, MapPin, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -32,7 +32,7 @@ function SedeDialog({
     formState: { errors },
   } = useForm<SedeFormValues>({
     resolver: zodResolver(sedeSchema),
-    defaultValues: { nombre: '', direccion: '', ciudad: '', capacidad: 4 },
+    defaultValues: { nombre: '', direccion: '', ciudad: '', capacidad: 4, horarioAtencion: '' },
   })
   useEffect(() => {
     if (open)
@@ -43,8 +43,9 @@ function SedeDialog({
               direccion: sede.direccion,
               ciudad: sede.ciudad,
               capacidad: sede.capacidad,
+              horarioAtencion: sede.horarioAtencion ?? '',
             }
-          : { nombre: '', direccion: '', ciudad: '', capacidad: 4 },
+          : { nombre: '', direccion: '', ciudad: '', capacidad: 4, horarioAtencion: '' },
       )
   }, [open, sede, reset])
 
@@ -91,6 +92,13 @@ function SedeDialog({
               />
             </FormField>
           </div>
+          <FormField
+            label="Horario de atención"
+            error={errors.horarioAtencion?.message}
+            hint="Opcional. Ej. Lun–Vie 06:00–21:00"
+          >
+            <Input mask="texto" maxLength={60} {...register('horarioAtencion')} />
+          </FormField>
           <Button type="submit" variant="accent" className="w-full" disabled={guardar.isPending}>
             {guardar.isPending ? 'Guardando…' : sede ? 'Guardar cambios' : 'Crear sede'}
           </Button>
@@ -169,6 +177,12 @@ export default function SedesPage() {
                     </Button>
                   </div>
                 </div>
+                {s.horarioAtencion && (
+                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Clock className="size-4 shrink-0" aria-hidden />
+                    {s.horarioAtencion}
+                  </p>
+                )}
                 <p className="mt-3 flex items-center gap-1.5 text-sm">
                   <Users className="size-4" aria-hidden />
                   <span className="num text-xl">{s.capacidad}</span> alumnos a la vez

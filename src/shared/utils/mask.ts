@@ -7,17 +7,17 @@
 /** Nombres de personas y lugares: letras (con tildes), espacios, punto, apóstrofe y guion. */
 export const RE_NOMBRE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u
 /** Texto alfanumérico de una línea: letras, números, espacios y puntuación común. */
-export const RE_TEXTO = /^[\p{L}\p{M}\p{N} .,;:()¡!¿?#%&/+'’"“”@°ª_-]+$/u
+export const RE_TEXTO = /^[\p{L}\p{M}\p{N} .,;:()¡!¿?#%&/+'’"“”@°ª_–—-]+$/u
 /** Igual que RE_TEXTO pero admite saltos de línea (descripciones). */
-export const RE_PARRAFO = /^[\p{L}\p{M}\p{N} \n.,;:()¡!¿?#%&/+'’"“”@°ª_-]+$/u
+export const RE_PARRAFO = /^[\p{L}\p{M}\p{N} \n.,;:()¡!¿?#%&/+'’"“”@°ª_–—-]+$/u
 /** Celular de Ecuador: 0991234567, 991234567, 593991234567 o +593991234567. */
 export const RE_CELULAR = /^(\+?593|0)?9\d{8}$/
 
 export type Mask = 'nombre' | 'texto' | 'parrafo' | 'telefono' | 'email' | 'entero' | 'decimal'
 
 const NO_NOMBRE = /[^\p{L}\p{M} .'’-]/gu
-const NO_TEXTO = /[^\p{L}\p{M}\p{N} .,;:()¡!¿?#%&/+'’"“”@°ª_-]/gu
-const NO_PARRAFO = /[^\p{L}\p{M}\p{N} \n.,;:()¡!¿?#%&/+'’"“”@°ª_-]/gu
+const NO_TEXTO = /[^\p{L}\p{M}\p{N} .,;:()¡!¿?#%&/+'’"“”@°ª_–—-]/gu
+const NO_PARRAFO = /[^\p{L}\p{M}\p{N} \n.,;:()¡!¿?#%&/+'’"“”@°ª_–—-]/gu
 
 export function sanitize(mask: Mask, value: string): string {
   switch (mask) {

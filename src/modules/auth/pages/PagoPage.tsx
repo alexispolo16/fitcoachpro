@@ -49,7 +49,9 @@ export default function PagoPage() {
           ? 'Tu acceso está desactivado. Escribe a soporte o realiza el pago pendiente.'
           : porVerificar
             ? 'Recibimos tu comprobante. Un administrador verificará la transferencia.'
-            : 'Realiza la transferencia y envía el número de comprobante.'
+            : user?.pagoRechazado
+              ? 'Tu último comprobante no pudo verificarse. Revisa los datos y envíalo de nuevo.'
+              : 'Realiza la transferencia y envía el número de comprobante.'
       }
       footer={
         <button

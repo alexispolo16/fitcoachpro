@@ -37,8 +37,8 @@ export default function RegistroPage() {
       }
     >
       <form
-        onSubmit={handleSubmit(({ nombre, email, password, planId }) =>
-          registro.mutate({ nombre, email, password, planId }),
+        onSubmit={handleSubmit(({ nombre, email, telefono, especialidad, password, planId }) =>
+          registro.mutate({ nombre, email, telefono, especialidad, password, planId }),
         )}
         className="space-y-4"
         noValidate
@@ -55,6 +55,27 @@ export default function RegistroPage() {
             {...register('email')}
           />
         </FormField>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Celular" error={errors.telefono?.message}>
+            <Input
+              type="tel"
+              inputMode="tel"
+              mask="telefono"
+              maxLength={13}
+              autoComplete="tel"
+              placeholder="0991234567"
+              {...register('telefono')}
+            />
+          </FormField>
+          <FormField label="Especialidad" error={errors.especialidad?.message}>
+            <Input
+              mask="texto"
+              maxLength={60}
+              placeholder="Ej. Hipertrofia"
+              {...register('especialidad')}
+            />
+          </FormField>
+        </div>
         <FormField
           label="Contraseña"
           error={errors.password?.message}

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { entero, numReq, parrafoOpt, texto, urlOpt } from '@/shared/utils/zod'
+import { entero, numReq, parrafoOpt, texto, textoOpt, urlOpt } from '@/shared/utils/zod'
 
 export const ejercicioSchema = z.object({
   nombre: texto('El ejercicio', 3, 80),
@@ -14,6 +14,7 @@ export const ejercicioSchema = z.object({
   }),
   imagenUrl: urlOpt,
   videoUrl: urlOpt,
+  descripcion: parrafoOpt('La descripción', 300),
 })
 export type EjercicioFormValues = z.infer<typeof ejercicioSchema>
 
@@ -24,6 +25,7 @@ export const ejercicioRutinaSchema = z.object({
   repeticiones: entero('Reps', 1, 200),
   cargaKg: numReq('Carga', 0, 1000),
   descansoSeg: entero('Descanso', 0, 600),
+  notas: textoOpt('Las notas', 120),
 })
 
 export const rutinaSchema = z.object({

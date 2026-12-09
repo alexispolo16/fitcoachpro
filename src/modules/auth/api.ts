@@ -16,5 +16,7 @@ export const authApi = {
   me: () => unwrap<Usuario>(api.get('/auth/me')),
   invitacion: (token: string) => unwrap<InvitacionInfo>(api.get(`/invitaciones/${token}`)),
   aceptarInvitacion: (token: string, password: string) =>
-    unwrap<SesionAuth>(api.post(`/invitaciones/${token}/aceptar`, { password })),
+    unwrap<SesionAuth>(
+      api.post(`/invitaciones/${token}/aceptar`, { password, consentimiento: true }),
+    ),
 }

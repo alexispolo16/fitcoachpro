@@ -5,7 +5,8 @@ const KEY = 'fcp-mock-db-v8'
 function load(): Database {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as Database
+    // Se mezcla con el seed para tolerar datos guardados antes de añadir colecciones nuevas.
+    if (raw) return { ...buildSeed(), ...(JSON.parse(raw) as Partial<Database>) }
   } catch {
     /* datos corruptos: se regeneran */
   }

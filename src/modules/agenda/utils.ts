@@ -45,6 +45,9 @@ export function cruces(h: Horario, todos: Horario[], sedes: Sede[]): Cruce[] {
   return res
 }
 
+/** Un cruce del mismo alumno impide guardar (no puede estar en dos sesiones a la vez); el de la sede solo advierte. */
+export const hayBloqueo = (c: Cruce[]) => c.some((x) => x.tipo === 'alumno')
+
 export function crucesPorHorario(horarios: Horario[], sedes: Sede[]) {
   const mapa = new Map<string, Cruce[]>()
   horarios.forEach((h) => {

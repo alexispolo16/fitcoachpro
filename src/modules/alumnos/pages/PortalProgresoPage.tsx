@@ -29,7 +29,7 @@ export default function PortalProgresoPage() {
           <MedicionesPanel alumnoId={id} editable={false} />
         </TabsContent>
         <TabsContent value="retos">
-          <RetosPanel alumnoId={id} />
+          <RetosPanel alumnoId={id} editable />
         </TabsContent>
       </Tabs>
     </>

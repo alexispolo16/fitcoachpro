@@ -22,6 +22,27 @@ export function currentUser(req: Request): UserRecord | null {
   return db.users.find((u) => u.id === id) ?? null
 }
 
+/** Exige sesión (401) y, si se indica, uno de los roles (403). */
+export async function auth(
+  req: Request,
+  roles?: Array<UserRecord['rol']>,
+): Promise<{ u: UserRecord } | { err: Response }> {
+  const u = currentUser(req)
+  if (!u) return { err: await fail(401, 'Sesión expirada.') }
+  if (roles && !roles.includes(u.rol))
+    return { err: await fail(403, 'No tienes permiso para esta acción.') }
+  return { u }
+}
+
+/** Alumno del mismo entrenador (y, si el usuario es alumno, solo él mismo). Aísla los datos por entrenador. */
+export const alumnoPropio = (u: UserRecord, id: string | undefined) =>
+  db.alumnos.find(
+    (a) =>
+      a.id === id &&
+      a.entrenadorId === trainerIdOf(u) &&
+      (u.rol !== 'ALUMNO' || u.alumnoId === a.id),
+  )
+
 export const publicUser = ({ password: _p, entrenadorId: _e, ...u }: UserRecord) => {
   if (u.rol !== 'ENTRENADOR') return u
   const e = db.entrenadores.find((x) => x.id === u.id)

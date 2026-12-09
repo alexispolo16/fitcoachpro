@@ -38,6 +38,13 @@ function Resumen({ a }: { a: Alumno }) {
           {a.fechaNacimiento ? formatFecha(a.fechaNacimiento) : ''}
         </Dato>
         <Dato label="Alta">{formatFecha(a.creadoEn)}</Dato>
+        <Dato label="Consentimiento de datos">
+          {a.consentimientoDatosEn
+            ? `Aceptado el ${formatFecha(a.consentimientoDatosEn)}`
+            : a.invitado
+              ? 'Pendiente de aceptar'
+              : ''}
+        </Dato>
         <Dato label="Objetivo">{OBJETIVOS[a.objetivo]}</Dato>
         <Dato label="Peso objetivo">{a.pesoObjetivo ? `${formatNum(a.pesoObjetivo)} kg` : ''}</Dato>
         <div className="sm:col-span-2">

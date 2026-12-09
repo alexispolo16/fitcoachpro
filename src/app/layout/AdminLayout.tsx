@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { CampanaAvisos } from '@/modules/avisos/CampanaAvisos'
 import { useAuth } from '@/modules/auth/AuthContext'
 import { Logo } from '@/shared/components/Logo'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
@@ -23,6 +24,7 @@ export function AdminLayout() {
             <span className="mr-2 rounded-sm bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">
               ADMIN
             </span>
+            <CampanaAvisos />
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={logout} aria-label="Cerrar sesión">
               <LogOut className="size-5" />

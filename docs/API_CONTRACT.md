@@ -22,10 +22,14 @@ Hoy lo implementa MSW en `src/mocks/handlers/*`; para pasar al backend real bast
 ```ts
 type Rol = 'ENTRENADOR' | 'ALUMNO' | 'ADMIN'
 Usuario   { id, nombre, email, rol, alumnoId?, estado?, planId?, pagoRechazado? }   // estado/planId/pagoRechazado: solo ENTRENADOR
+Aviso     { id, tipo, titulo, detalle, fecha, leido, enlace? }
+  tipo: 'sesion'|'rutina'|'dieta'|'reto'|'insignia'|'medicion'|'asistencia'|'pago'|'acceso'
+Auditoria { id, entrenadorId, usuarioNombre, accion, detalle, fecha }
+  accion: 'alta_alumno'|'edicion_alumno'|'baja_alumno'|'reactivacion_alumno'|'invitacion'|'cambio_dieta'|'asignacion_rutina'
 Plan      { id, nombre, precioMensual, limiteAlumnos, descripcion }
 Entrenador{ id, nombre, email, telefono?, especialidad?, planId, estado, referenciaPago?, pagoReportadoEn?, pagoRechazado?, alumnosActivos, creadoEn }
 Alumno    { id, entrenadorId, nombre, email, telefono?, fechaNacimiento?, sexo, objetivo, condicionInicial?,
-            pesoObjetivo?, activo, invitado, creadoEn }
+            pesoObjetivo?, activo, invitado, consentimientoDatosEn?, creadoEn }
   objetivo: 'bajar_peso'|'ganar_musculo'|'tonificar'|'rendimiento'|'salud'
 Ejercicio { id, entrenadorId, nombre, grupoMuscular, equipo, descripcion?, imagenUrl?, videoUrl? }
   grupoMuscular: 'pecho'|'espalda'|'piernas'|'gluteos'|'hombros'|'brazos'|'core'|'cardio'
@@ -57,14 +61,14 @@ El ritmo de cardio (min/km = `duracionMin / distanciaKm`) lo calcula el frontend
 
 ## Auth
 
-| Método | Ruta                           | Request                                                                                                                          | Response                                                                                         |
-| ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| POST   | `/auth/login`                  | `{ email, password }`                                                                                                            | `200 { token, user: Usuario }` · `401 { message }`                                               |
-| POST   | `/auth/register`               | `{ nombre, email, telefono, especialidad, password, planId }` (crea ENTRENADOR con el plan elegido y `estado: 'pendiente_pago'`) | `201 { token, user }` · `409 { message, field: 'email' }`                                        |
-| POST   | `/auth/forgot-password`        | `{ email }`                                                                                                                      | `200 { ok: true }` (siempre 200, exista o no el correo)                                          |
-| GET    | `/auth/me`                     | —                                                                                                                                | `200 Usuario` · `401`                                                                            |
-| GET    | `/invitaciones/:token`         | —                                                                                                                                | `200 { alumnoNombre, email, entrenadorNombre }` · `404 { message }` · `410 { message }` (venció) |
-| POST   | `/invitaciones/:token/aceptar` | `{ password }` (crea/actualiza usuario ALUMNO, invalida el token; `410` si venció)                                               | `200 { token, user }` · `404`                                                                    |
+| Método | Ruta                           | Request                                                                                                                                                                                  | Response                                                                                         |
+| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| POST   | `/auth/login`                  | `{ email, password }`                                                                                                                                                                    | `200 { token, user: Usuario }` · `401 { message }`                                               |
+| POST   | `/auth/register`               | `{ nombre, email, telefono, especialidad, password, planId }` (crea ENTRENADOR con el plan elegido y `estado: 'pendiente_pago'`)                                                         | `201 { token, user }` · `409 { message, field: 'email' }`                                        |
+| POST   | `/auth/forgot-password`        | `{ email }`                                                                                                                                                                              | `200 { ok: true }` (siempre 200, exista o no el correo)                                          |
+| GET    | `/auth/me`                     | —                                                                                                                                                                                        | `200 Usuario` · `401`                                                                            |
+| GET    | `/invitaciones/:token`         | —                                                                                                                                                                                        | `200 { alumnoNombre, email, entrenadorNombre }` · `404 { message }` · `410 { message }` (venció) |
+| POST   | `/invitaciones/:token/aceptar` | `{ password, consentimiento: true }` (crea/actualiza usuario ALUMNO, guarda `consentimientoDatosEn`, invalida el token; `400 { field: 'consentimiento' }` si no acepta; `410` si venció) | `200 { token, user }` · `404`                                                                    |
 
 Contraseña: 8–64 caracteres, con letras y números (el frontend ya lo valida).
 `telefono`: celular de Ecuador (`0991234567`, `+593991234567`). Las invitaciones **vencen a los 7 días** (`expiraEn`) y son de un solo uso.
@@ -211,3 +215,33 @@ La exportación a PDF y la vista imprimible se generan en el frontend (jsPDF / `
 mientras `estado ≠ activo`; el frontend lo redirige a `/pago`. Los datos bancarios del mock son de ejemplo.
 
 Planes por defecto: **Básico** (US$ 9 · 8 alumnos), **Pro** (US$ 19 · 25), **Premium** (US$ 39 · 100).
+
+## Avisos y recordatorios (HU22)
+
+| Método | Ruta                 | Rol        | Response                                                          |
+| ------ | -------------------- | ---------- | ----------------------------------------------------------------- |
+| GET    | `/avisos`            | cualquiera | `200 Aviso[]` del usuario: sin leer primero, luego por fecha desc |
+| POST   | `/avisos/:id/leer`   | cualquiera | `200 { ok: true }`                                                |
+| POST   | `/avisos/leer-todos` | cualquiera | `200 { ok: true }`                                                |
+
+Hay dos clases de avisos. **Por evento** (se guardan): rutina asignada, dieta nueva o modificada, reto nuevo,
+reto cumplido con insignia (al alumno **y** a su entrenador), alumno que activó su acceso. **Recordatorios**
+(se calculan al consultar): sesión de hoy/mañana, rutina del día sin completar, reto por vencer
+(≤ 7 días el alumno, ≤ 14 el entrenador), alumno sin medición en 30 días, alumno con ≥ 2 faltas en
+14 días, comprobante de pago por verificar (ADMIN). El frontend consulta `/avisos` cada 30 s.
+
+## Auditoría (RNF11)
+
+| Método | Ruta         | Rol        | Response                                                                                                                                                                                   |
+| ------ | ------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/auditoria` | ENTRENADOR | `200 Auditoria[]` de sus acciones, fecha desc (máx. 200). Registra altas, ediciones y bajas de alumnos, invitaciones, asignaciones de rutina y cambios de dieta, con usuario, fecha y hora |
+
+## Permisos por rol y aislamiento (RNF02)
+
+- Todo requiere `Authorization` salvo `/auth/*`, `/invitaciones/*` y `GET /planes`.
+- `ALUMNO`: solo lee sus propios datos y puede registrar su ejecución de rutina, su cardio y el progreso de
+  **sus** retos. El resto de escrituras devuelve `403`. `/admin/*` es solo `ADMIN`; `/pagos/*`, `/alumnos` (escritura),
+  `/reportes/*` y `/auditoria` son solo `ENTRENADOR`.
+- Un recurso de otro entrenador responde `404` (no `403`), para no revelar que existe.
+- Un horario con **cruce del mismo alumno** se rechaza en la interfaz (no se puede guardar); el cruce por
+  capacidad de sede solo advierte.

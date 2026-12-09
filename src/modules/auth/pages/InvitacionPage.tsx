@@ -74,6 +74,25 @@ export default function InvitacionPage() {
               {...register('confirmar')}
             />
           </FormField>
+          <div className="space-y-1">
+            <label className="flex cursor-pointer items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-accent"
+                {...register('consentimiento')}
+              />
+              <span>
+                Autorizo el tratamiento de mis datos personales y de salud (peso, medidas, dieta y
+                asistencia) por parte de mi entrenador, conforme a la Ley Orgánica de Protección de
+                Datos Personales del Ecuador.
+              </span>
+            </label>
+            {errors.consentimiento && (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                {errors.consentimiento.message}
+              </p>
+            )}
+          </div>
           {aceptar.isError && (
             <p role="alert" className="text-sm font-medium text-destructive">
               {errorMessage(aceptar.error)}

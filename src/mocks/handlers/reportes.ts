@@ -12,7 +12,7 @@ import {
   parseISO,
 } from '@/shared/utils/format'
 import { db } from '../db'
-import { currentUser, fail, myAlumnoIds, myAlumnos, respond, route } from './helpers'
+import { alumnoPropio, auth, fail, myAlumnoIds, myAlumnos, respond, route } from './helpers'
 
 function stats(alumnoId: string, desde: string, hasta: string): PeriodoStats {
   const enRango = <T extends { fecha: string }>(l: T[]) =>
@@ -44,8 +44,9 @@ function stats(alumnoId: string, desde: string, hasta: string): PeriodoStats {
 
 export const reportesHandlers = [
   http.get(route('/reportes/dashboard'), async ({ request }) => {
-    const u = currentUser(request)
-    if (!u) return fail(401, 'Sesión expirada.')
+    const a = await auth(request, ['ENTRENADOR'])
+    if ('err' in a) return a.err
+    const { u } = a
     const hoy = hoyISO()
     const alumnos = myAlumnos(u)
     const activos = alumnos.filter((a) => a.activo)
@@ -119,8 +120,10 @@ export const reportesHandlers = [
   }),
 
   http.get(route('/reportes/comparativo'), async ({ request }) => {
+    const au = await auth(request, ['ENTRENADOR'])
+    if ('err' in au) return au.err
     const sp = new URL(request.url).searchParams
-    const alumno = db.alumnos.find((a) => a.id === sp.get('alumnoId'))
+    const alumno = alumnoPropio(au.u, sp.get('alumnoId') ?? undefined)
     if (!alumno) return fail(404, 'El alumno no existe.')
     const desde = sp.get('desde')!
     const hasta = sp.get('hasta')!

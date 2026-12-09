@@ -19,7 +19,7 @@ import { DIAS } from '@/shared/utils/format'
 import { useGuardarHorario, useHorarios, useSedes } from '../hooks'
 import { horarioSchema, type HorarioFormValues } from '../schemas'
 import type { Horario, HorarioInput } from '../types'
-import { cruces } from '../utils'
+import { cruces, hayBloqueo } from '../utils'
 
 interface Props {
   open: boolean
@@ -82,7 +82,11 @@ export function HorarioDialog({ open, onOpenChange, horario, inicial, alumnoFijo
         <form
           noValidate
           className="space-y-4"
-          onSubmit={handleSubmit((v) =>
+          onSubmit={handleSubmit((v) => {
+            if (hayBloqueo(avisos)) {
+              toast.error('No se puede guardar: el alumno ya tiene otra sesión en ese horario.')
+              return
+            }
             guardar.mutate(
               { id: horario?.id, data: v as unknown as HorarioInput },
               {
@@ -92,8 +96,8 @@ export function HorarioDialog({ open, onOpenChange, horario, inicial, alumnoFijo
                 },
                 onError: (e) => toast.error(errorMessage(e)),
               },
-            ),
-          )}
+            )
+          })}
         >
           {alumnoFijo ? (
             <p className="rounded-md bg-muted px-3 py-2 text-sm">
@@ -146,17 +150,34 @@ export function HorarioDialog({ open, onOpenChange, horario, inicial, alumnoFijo
           {avisos.length > 0 && (
             <div
               role="alert"
-              className="flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"
+              className={
+                hayBloqueo(avisos)
+                  ? 'flex gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm'
+                  : 'flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm'
+              }
             >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+              <AlertTriangle
+                className={
+                  hayBloqueo(avisos)
+                    ? 'mt-0.5 size-4 shrink-0 text-destructive'
+                    : 'mt-0.5 size-4 shrink-0 text-warning'
+                }
+                aria-hidden
+              />
               <ul className="space-y-1">
                 {avisos.map((a) => (
                   <li key={a.mensaje}>{a.mensaje}</li>
                 ))}
+                {hayBloqueo(avisos) && <li className="font-semibold">No se puede guardar.</li>}
               </ul>
             </div>
           )}
-          <Button type="submit" variant="accent" className="w-full" disabled={guardar.isPending}>
+          <Button
+            type="submit"
+            variant="accent"
+            className="w-full"
+            disabled={guardar.isPending || hayBloqueo(avisos)}
+          >
             {guardar.isPending
               ? 'Guardando…'
               : avisos.length

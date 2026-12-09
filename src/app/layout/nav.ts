@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   Dumbbell,
+  History,
   Home,
   LayoutDashboard,
   MapPin,
@@ -29,6 +30,7 @@ export const TRAINER_NAV: NavItem[] = [
   { to: '/app/retos', label: 'Retos', icon: Trophy },
   { to: '/app/reportes', label: 'Reportes', icon: BarChart3 },
   { to: '/app/sedes', label: 'Sedes', icon: MapPin },
+  { to: '/app/actividad', label: 'Actividad', icon: History },
 ]
 
 /** Los cuatro principales van en la barra inferior móvil; el resto, en "Más". */

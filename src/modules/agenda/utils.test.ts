@@ -64,3 +64,12 @@ describe('validarAsignacion', () => {
     expect(err).toContain('Escribe una hora válida en cada día marcado.')
   })
 })
+
+describe('hayBloqueo', () => {
+  it('un cruce del mismo alumno bloquea; el de capacidad de sede solo advierte', async () => {
+    const { hayBloqueo } = await import('./utils')
+    expect(hayBloqueo([{ tipo: 'alumno', mensaje: 'x' }])).toBe(true)
+    expect(hayBloqueo([{ tipo: 'sede', mensaje: 'x' }])).toBe(false)
+    expect(hayBloqueo([])).toBe(false)
+  })
+})

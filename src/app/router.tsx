@@ -90,6 +90,10 @@ export const router = createBrowserRouter([
             element: page(() => import('@/modules/rutinas/pages/EjerciciosPage')),
           },
           { path: 'sedes', element: page(() => import('@/modules/agenda/pages/SedesPage')) },
+          {
+            path: 'actividad',
+            element: page(() => import('@/modules/auditoria/pages/ActividadPage')),
+          },
         ],
       },
     ],

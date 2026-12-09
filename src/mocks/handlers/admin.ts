@@ -1,7 +1,7 @@
 import { http } from 'msw'
 import type { DatosBancarios, Entrenador, Plan, UsoPlan } from '@/modules/admin/types'
 import { db, persist, uid } from '../db'
-import { currentUser, fail, respond, route } from './helpers'
+import { auth, currentUser, fail, respond, route } from './helpers'
 
 /** Datos de ejemplo: reemplazar por la cuenta real antes de cobrar. */
 const DATOS_BANCARIOS: DatosBancarios = {
@@ -18,22 +18,30 @@ const activosDe = (id: string) => db.alumnos.filter((a) => a.entrenadorId === id
 export const adminHandlers = [
   http.get(route('/planes'), async () => respond(db.planes)),
   http.post(route('/admin/planes'), async ({ request }) => {
+    const a = await auth(request, ['ADMIN'])
+    if ('err' in a) return a.err
     const p: Plan = { ...((await request.json()) as Plan), id: uid('plan') }
     db.planes.push(p)
     persist()
     return respond(p, 201)
   }),
   http.put(route('/admin/planes/:id'), async ({ params, request }) => {
+    const a = await auth(request, ['ADMIN'])
+    if ('err' in a) return a.err
     const i = db.planes.findIndex((p) => p.id === params.id)
     if (i < 0) return fail(404, 'El plan no existe.')
     db.planes[i] = { ...((await request.json()) as Plan), id: db.planes[i].id }
     persist()
     return respond(db.planes[i])
   }),
-  http.get(route('/admin/entrenadores'), async () =>
-    respond(db.entrenadores.map((e) => ({ ...e, alumnosActivos: activosDe(e.id) }))),
-  ),
+  http.get(route('/admin/entrenadores'), async ({ request }) => {
+    const a = await auth(request, ['ADMIN'])
+    if ('err' in a) return a.err
+    return respond(db.entrenadores.map((e) => ({ ...e, alumnosActivos: activosDe(e.id) })))
+  }),
   http.patch(route('/admin/entrenadores/:id/plan'), async ({ params, request }) => {
+    const a = await auth(request, ['ADMIN'])
+    if ('err' in a) return a.err
     const e = db.entrenadores.find((x) => x.id === params.id)
     if (!e) return fail(404, 'El entrenador no existe.')
     e.planId = ((await request.json()) as { planId: string }).planId
@@ -41,6 +49,8 @@ export const adminHandlers = [
     return respond({ ...e, alumnosActivos: activosDe(e.id) })
   }),
   http.patch(route('/admin/entrenadores/:id/estado'), async ({ params, request }) => {
+    const a = await auth(request, ['ADMIN'])
+    if ('err' in a) return a.err
     const e = db.entrenadores.find((x) => x.id === params.id)
     if (!e) return fail(404, 'El entrenador no existe.')
     const { estado } = (await request.json()) as { estado: Entrenador['estado'] }
@@ -57,7 +67,11 @@ export const adminHandlers = [
     persist()
     return respond({ ...e, alumnosActivos: activosDe(e.id) })
   }),
-  http.get(route('/pagos/datos-bancarios'), async () => respond(DATOS_BANCARIOS)),
+  http.get(route('/pagos/datos-bancarios'), async ({ request }) => {
+    const a = await auth(request, ['ENTRENADOR'])
+    if ('err' in a) return a.err
+    return respond(DATOS_BANCARIOS)
+  }),
   http.post(route('/pagos/reportar'), async ({ request }) => {
     const u = currentUser(request)
     const e = db.entrenadores.find((x) => x.id === u?.id)

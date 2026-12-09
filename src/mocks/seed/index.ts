@@ -1,4 +1,6 @@
 import type { Plan, Entrenador } from '@/modules/admin/types'
+import type { RegistroAuditoria } from '@/modules/auditoria/types'
+import type { Aviso } from '@/modules/avisos/types'
 import type { Alumno } from '@/modules/alumnos/types'
 import type { Asistencia, Horario, Sede } from '@/modules/agenda/types'
 import type { SesionCardio } from '@/modules/cardio/types'
@@ -37,6 +39,11 @@ export interface Database {
   insignias: Insignia[]
   cardio: SesionCardio[]
   invitaciones: Array<{ token: string; alumnoId: string; expiraEn?: string }>
+  /** Avisos generados por eventos (insignias, asignaciones…), con su dueño. */
+  avisos: Array<Aviso & { usuarioId: string }>
+  /** Avisos calculados que el usuario ya leyó: `${usuarioId}:${avisoId}` */
+  avisosLeidos: string[]
+  auditoria: RegistroAuditoria[]
 }
 
 // Generador pseudoaleatorio determinista: el seed es igual en cada recarga.
@@ -704,5 +711,18 @@ export function buildSeed(): Database {
     insignias,
     cardio,
     invitaciones: [],
+    avisos: [],
+    avisosLeidos: [],
+    auditoria: alumnos
+      .filter((a) => a.entrenadorId === T1)
+      .slice(0, 5)
+      .map((a, i) => ({
+        id: `au-${i}`,
+        entrenadorId: T1,
+        usuarioNombre: 'Carlos Mendoza',
+        accion: 'alta_alumno' as const,
+        detalle: `Alta de ${a.nombre}`,
+        fecha: `${a.creadoEn}T09:00:00`,
+      })),
   }
 }

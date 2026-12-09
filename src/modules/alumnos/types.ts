@@ -27,6 +27,8 @@ export interface Alumno {
   pesoObjetivo?: number
   activo: boolean
   invitado: boolean
+  /** Fecha en que el alumno aceptó el tratamiento de sus datos de salud (LOPDP) */
+  consentimientoDatosEn?: string
   creadoEn: string
 }
 

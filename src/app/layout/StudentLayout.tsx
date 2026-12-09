@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { CampanaAvisos } from '@/modules/avisos/CampanaAvisos'
 import { useAuth } from '@/modules/auth/AuthContext'
 import { Logo } from '@/shared/components/Logo'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
@@ -49,6 +50,7 @@ export function StudentLayout() {
             <p className="truncate text-sm font-semibold">{user?.nombre}</p>
             <p className="text-xs text-muted-foreground">Alumno</p>
           </div>
+          <CampanaAvisos />
           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={logout} aria-label="Cerrar sesión">
             <LogOut className="size-5" />
@@ -60,6 +62,7 @@ export function StudentLayout() {
         <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
           <Logo />
           <div className="flex items-center">
+            <CampanaAvisos />
             <ThemeToggle />
             <Button variant="ghost" size="icon" onClick={logout} aria-label="Cerrar sesión">
               <LogOut className="size-5" />

@@ -17,7 +17,7 @@ import { Label } from '@/shared/components/ui/label'
 import { cn } from '@/shared/utils/cn'
 import { DIAS_LABORALES } from '@/shared/utils/format'
 import { useGuardarHorario, useHorarios, useSedes } from '../hooks'
-import { cruces, validarAsignacion, type FilaDia } from '../utils'
+import { cruces, hayBloqueo, validarAsignacion, type FilaDia } from '../utils'
 import type { Horario } from '../types'
 
 interface Props {
@@ -45,7 +45,7 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
   const existentes = useHorarios()
   const guardar = useGuardarHorario()
 
-  const [alumnoId, setAlumnoId] = useState(alumnoFijo?.id ?? '')
+  const [alumnoIds, setAlumnoIds] = useState<string[]>(alumnoFijo ? [alumnoFijo.id] : [])
   const [sedeId, setSedeId] = useState('')
   const [hora, setHora] = useState('07:00')
   const [duracionMin, setDuracionMin] = useState(60)
@@ -58,7 +58,7 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
   if (open !== abiertoAntes) {
     setAbiertoAntes(open)
     if (open) {
-      setAlumnoId(alumnoFijo?.id ?? '')
+      setAlumnoIds(alumnoFijo ? [alumnoFijo.id] : [])
       setSedeId(sedes.data?.length === 1 ? sedes.data[0].id : '')
       setHora('07:00')
       setDuracionMin(60)
@@ -76,29 +76,49 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
     () =>
       filas
         .filter((f) => f.activo)
-        .map((f) => ({
-          id: `__n${f.dia}`,
-          alumnoId,
-          sedeId: f.sedeId || sedeId,
-          dia: f.dia,
-          hora: f.hora || hora,
-          duracionMin,
-        })),
-    [filas, alumnoId, sedeId, hora, duracionMin],
+        .flatMap((f) =>
+          alumnoIds.map((alumnoId) => ({
+            id: `__n${f.dia}-${alumnoId}`,
+            alumnoId,
+            sedeId: f.sedeId || sedeId,
+            dia: f.dia,
+            hora: f.hora || hora,
+            duracionMin,
+          })),
+        ),
+    [filas, alumnoIds, sedeId, hora, duracionMin],
   )
 
-  const avisos = (dia: number) => {
-    const c = candidatos.find((x) => x.dia === dia)
-    if (!c || !c.sedeId || !c.alumnoId) return []
-    const resto = (existentes.data ?? []).filter(
-      (h) => !(h.alumnoId === c.alumnoId && h.dia === c.dia && h.hora === c.hora),
-    )
-    return cruces(c, [...resto, ...candidatos.filter((x) => x.id !== c.id)], sedes.data ?? [])
-  }
+  const nombreDe = (id: string) => alumnos.data?.find((a) => a.id === id)?.nombre ?? ''
+  const avisos = (dia: number) =>
+    candidatos
+      .filter((c) => c.dia === dia && c.sedeId && c.alumnoId)
+      .flatMap((c) => {
+        const resto = (existentes.data ?? []).filter(
+          (h) => !(h.alumnoId === c.alumnoId && h.dia === c.dia && h.hora === c.hora),
+        )
+        const lista = cruces(
+          c,
+          [...resto, ...candidatos.filter((x) => x.id !== c.id)],
+          sedes.data ?? [],
+        )
+        return alumnoIds.length > 1
+          ? lista.map((x) => ({ ...x, mensaje: `${nombreDe(c.alumnoId)}: ${x.mensaje}` }))
+          : lista
+      })
   const hayCruces = candidatos.some((c) => avisos(c.dia).length > 0)
+  const hayBloqueos = filas.some((f) => f.activo && hayBloqueo(avisos(f.dia)))
 
   const enviar = async () => {
-    const err = validarAsignacion({ alumnoId, sedeId, hora, duracionMin, filas })
+    const err = validarAsignacion({
+      alumnoId: alumnoIds[0] ?? '',
+      sedeId,
+      hora,
+      duracionMin,
+      filas,
+    })
+    if (hayBloqueos)
+      err.push('No se puede guardar: un alumno ya tiene otra sesión que se solapa con esa hora.')
     setErrores(err)
     if (err.length) return
     setEnviando(true)
@@ -145,17 +165,48 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
               Alumno: <strong>{alumnoFijo.nombre}</strong>
             </p>
           ) : (
-            <div className="space-y-1.5">
-              <Label htmlFor="mh-alumno">Alumno</Label>
-              <Select id="mh-alumno" value={alumnoId} onChange={(e) => setAlumnoId(e.target.value)}>
-                <option value="">Elige un alumno</option>
+            <fieldset className="space-y-1.5">
+              <legend className="flex w-full items-center justify-between text-sm font-medium">
+                <span>
+                  Alumnos <span className="num text-muted-foreground">({alumnoIds.length})</span>
+                  <span className="ml-1 text-xs font-normal text-muted-foreground">
+                    · elige varios para un grupo
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="text-xs font-semibold underline"
+                  onClick={() => {
+                    setErrores([])
+                    setAlumnoIds(
+                      alumnoIds.length === (alumnos.data?.length ?? 0)
+                        ? []
+                        : (alumnos.data ?? []).map((a) => a.id),
+                    )
+                  }}
+                >
+                  {alumnoIds.length === (alumnos.data?.length ?? 0) ? 'Ninguno' : 'Todos'}
+                </button>
+              </legend>
+              <ul className="max-h-40 divide-y overflow-y-auto rounded-lg border">
                 {alumnos.data?.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.nombre}
-                  </option>
+                  <li key={a.id}>
+                    <label className="flex min-h-10 cursor-pointer items-center gap-3 px-3 text-sm">
+                      <Checkbox
+                        checked={alumnoIds.includes(a.id)}
+                        onCheckedChange={(c) => {
+                          setErrores([])
+                          setAlumnoIds((ids) =>
+                            c === true ? [...ids, a.id] : ids.filter((x) => x !== a.id),
+                          )
+                        }}
+                      />
+                      {a.nombre}
+                    </label>
+                  </li>
                 ))}
-              </Select>
-            </div>
+              </ul>
+            </fieldset>
           )}
 
           <div className="grid grid-cols-[1fr_8.5rem_5.5rem] gap-2">
@@ -266,7 +317,12 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
                       </div>
                     </div>
                     {a.length > 0 && (
-                      <p className="mt-1.5 flex gap-1.5 text-xs text-warning">
+                      <p
+                        className={cn(
+                          'mt-1.5 flex gap-1.5 text-xs',
+                          hayBloqueo(a) ? 'text-destructive' : 'text-warning',
+                        )}
+                      >
                         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                         {a.map((x) => x.mensaje).join(' ')}
                       </p>
@@ -288,7 +344,12 @@ export function AsignarHorariosDialog({ open, onOpenChange, alumnoFijo }: Props)
             </ul>
           )}
 
-          <Button variant="accent" className="w-full" onClick={enviar} disabled={enviando}>
+          <Button
+            variant="accent"
+            className="w-full"
+            onClick={enviar}
+            disabled={enviando || hayBloqueos}
+          >
             {enviando
               ? 'Asignando…'
               : hayCruces

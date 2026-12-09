@@ -1,6 +1,7 @@
 import { http } from 'msw'
 import { hoyISO } from '@/shared/utils/format'
 import { db, persist, uid } from '../db'
+import { avisar } from './eventos'
 import { currentUser, fail, publicUser, respond, route, tokenFor } from './helpers'
 
 const MSG_VENCIDA = 'Este enlace de invitación venció. Pide a tu entrenador que te envíe uno nuevo.'
@@ -59,11 +60,21 @@ export const authHandlers = [
   }),
 
   http.post(route('/invitaciones/:token/aceptar'), async ({ params, request }) => {
-    const { password } = (await request.json()) as { password: string }
+    const { password, consentimiento } = (await request.json()) as {
+      password: string
+      consentimiento?: boolean
+    }
     const inv = db.invitaciones.find((i) => i.token === params.token)
     const a = db.alumnos.find((x) => x.id === inv?.alumnoId)
     if (!inv || !a) return fail(404, 'Este enlace de invitación no es válido o ya fue usado.')
     if (venció(inv)) return fail(410, MSG_VENCIDA)
+    if (consentimiento !== true)
+      return fail(
+        400,
+        'Debes aceptar el tratamiento de tus datos de salud para activar tu acceso.',
+        'consentimiento',
+      )
+    a.consentimientoDatosEn = hoyISO()
     let u = db.users.find((x) => x.alumnoId === a.id)
     if (u) u.password = password
     else {
@@ -79,6 +90,13 @@ export const authHandlers = [
       db.users.push(u)
     }
     db.invitaciones = db.invitaciones.filter((i) => i.token !== inv.token)
+    avisar(
+      a.entrenadorId,
+      'acceso',
+      `${a.nombre} activó su acceso`,
+      'Ya puede ver su rutina, dieta y progreso.',
+      `/app/alumnos/${a.id}`,
+    )
     persist()
     return respond({ token: tokenFor(u), user: publicUser(u) })
   }),

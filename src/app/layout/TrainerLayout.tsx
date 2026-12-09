@@ -1,6 +1,7 @@
 import { AlertTriangle, LogOut, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { CampanaAvisos } from '@/modules/avisos/CampanaAvisos'
 import { useAuth } from '@/modules/auth/AuthContext'
 import { useUsoPlan } from '@/modules/admin/hooks'
 import { Logo } from '@/shared/components/Logo'
@@ -69,6 +70,7 @@ export function TrainerLayout() {
             <p className="truncate text-sm font-semibold">{user?.nombre}</p>
             <p className="text-xs text-muted-foreground">Entrenador</p>
           </div>
+          <CampanaAvisos />
           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={logout} aria-label="Cerrar sesión">
             <LogOut className="size-5" />
@@ -79,6 +81,7 @@ export function TrainerLayout() {
       <div className="min-w-0">
         <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b bg-background/95 px-4 py-2 backdrop-blur lg:hidden">
           <Logo />
+          <CampanaAvisos />
           <ThemeToggle />
         </header>
         <div className="no-print">

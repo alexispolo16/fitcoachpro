@@ -13,7 +13,7 @@ export const useInsignias = (alumnoId?: string) =>
 function useInvalidar() {
   const qc = useQueryClient()
   return () => {
-    for (const k of ['retos', 'insignias', 'dashboard', 'comparativo'])
+    for (const k of ['retos', 'insignias', 'dashboard', 'comparativo', 'avisos'])
       qc.invalidateQueries({ queryKey: [k] })
   }
 }

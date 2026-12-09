@@ -24,7 +24,15 @@ export const registroSchema = z
 export const recuperarSchema = z.object({ email })
 
 export const invitacionSchema = z
-  .object({ password, confirmar: z.string().min(1, 'Repite la contraseña.') })
+  .object({
+    password,
+    confirmar: z.string().min(1, 'Repite la contraseña.'),
+    consentimiento: z.literal(true, {
+      errorMap: () => ({
+        message: 'Debes aceptar el tratamiento de tus datos de salud para continuar.',
+      }),
+    }),
+  })
   .refine((d) => d.password === d.confirmar, {
     path: ['confirmar'],
     message: 'Las contraseñas no coinciden.',

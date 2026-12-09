@@ -1,7 +1,17 @@
 import { http } from 'msw'
-import type { Plan, UsoPlan } from '@/modules/admin/types'
+import type { DatosBancarios, Entrenador, Plan, UsoPlan } from '@/modules/admin/types'
 import { db, persist, uid } from '../db'
 import { currentUser, fail, respond, route } from './helpers'
+
+/** Datos de ejemplo: reemplazar por la cuenta real antes de cobrar. */
+const DATOS_BANCARIOS: DatosBancarios = {
+  banco: 'Banco Pichincha',
+  tipoCuenta: 'Cuenta corriente',
+  numeroCuenta: '2100123456',
+  titular: 'FitCoach Pro S.A.S.',
+  identificacion: 'RUC 1792345678001',
+  email: 'pagos@fitcoachpro.com',
+}
 
 const activosDe = (id: string) => db.alumnos.filter((a) => a.entrenadorId === id && a.activo).length
 
@@ -27,6 +37,30 @@ export const adminHandlers = [
     const e = db.entrenadores.find((x) => x.id === params.id)
     if (!e) return fail(404, 'El entrenador no existe.')
     e.planId = ((await request.json()) as { planId: string }).planId
+    persist()
+    return respond({ ...e, alumnosActivos: activosDe(e.id) })
+  }),
+  http.patch(route('/admin/entrenadores/:id/estado'), async ({ params, request }) => {
+    const e = db.entrenadores.find((x) => x.id === params.id)
+    if (!e) return fail(404, 'El entrenador no existe.')
+    const { estado } = (await request.json()) as { estado: Entrenador['estado'] }
+    if (!['pendiente_pago', 'por_verificar', 'activo', 'suspendido'].includes(estado))
+      return fail(400, 'Estado no válido.')
+    e.estado = estado
+    persist()
+    return respond({ ...e, alumnosActivos: activosDe(e.id) })
+  }),
+  http.get(route('/pagos/datos-bancarios'), async () => respond(DATOS_BANCARIOS)),
+  http.post(route('/pagos/reportar'), async ({ request }) => {
+    const u = currentUser(request)
+    const e = db.entrenadores.find((x) => x.id === u?.id)
+    if (!u || !e) return fail(401, 'Sesión expirada.')
+    const { referencia } = (await request.json()) as { referencia: string }
+    if (!referencia?.trim())
+      return fail(400, 'Escribe la referencia del comprobante.', 'referencia')
+    e.referenciaPago = referencia.trim()
+    e.pagoReportadoEn = new Date().toISOString().slice(0, 10)
+    if (e.estado === 'pendiente_pago' || e.estado === 'suspendido') e.estado = 'por_verificar'
     persist()
     return respond({ ...e, alumnosActivos: activosDe(e.id) })
   }),

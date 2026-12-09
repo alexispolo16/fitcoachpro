@@ -8,6 +8,9 @@ export interface Usuario {
   rol: Rol
   /** Presente cuando rol = ALUMNO */
   alumnoId?: ID
+  /** Solo ENTRENADOR: estado de su suscripción (ausente = activo). */
+  estado?: 'pendiente_pago' | 'por_verificar' | 'activo' | 'suspendido'
+  planId?: ID
 }
 
 export interface ApiError {

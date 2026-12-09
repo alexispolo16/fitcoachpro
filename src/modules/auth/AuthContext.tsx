@@ -17,6 +17,8 @@ interface AuthState {
   user: Usuario | null
   loading: boolean
   setSession: (s: SesionAuth) => void
+  /** Vuelve a leer el usuario (p. ej. cuando el admin aprueba el pago). */
+  refresh: () => Promise<void>
   logout: () => void
 }
 
@@ -51,6 +53,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [qc],
   )
 
+  const refresh = useCallback(async () => {
+    try {
+      setUser(await authApi.me())
+    } catch {
+      /* sin red: se conserva el estado actual */
+    }
+  }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     qc.clear()
@@ -58,8 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [qc])
 
   const value = useMemo(
-    () => ({ user, loading, setSession, logout }),
-    [user, loading, setSession, logout],
+    () => ({ user, loading, setSession, refresh, logout }),
+    [user, loading, setSession, refresh, logout],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

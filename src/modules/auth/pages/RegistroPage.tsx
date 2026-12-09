@@ -6,21 +6,27 @@ import { FormField } from '@/shared/components/FormField'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { AuthShell } from '../components/AuthShell'
+import { usePlanes } from '@/modules/admin/hooks'
+import { formatUSD } from '@/shared/utils/format'
 import { useRegistro } from '../hooks'
 import { registroSchema, type RegistroValues } from '../schemas'
 
 export default function RegistroPage() {
   const registro = useRegistro()
+  const planes = usePlanes()
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegistroValues>({ resolver: zodResolver(registroSchema) })
+  } = useForm<RegistroValues>({
+    resolver: zodResolver(registroSchema),
+    defaultValues: { planId: 'plan-basico' },
+  })
 
   return (
     <AuthShell
       title="Crea tu cuenta"
-      subtitle="Empieza con el plan Básico: hasta 8 alumnos activos."
+      subtitle="Elige tu plan, paga por transferencia y activamos tu cuenta al verificar el pago."
       footer={
         <>
           ¿Ya tienes cuenta?{' '}
@@ -31,8 +37,8 @@ export default function RegistroPage() {
       }
     >
       <form
-        onSubmit={handleSubmit(({ nombre, email, password }) =>
-          registro.mutate({ nombre, email, password }),
+        onSubmit={handleSubmit(({ nombre, email, password, planId }) =>
+          registro.mutate({ nombre, email, password, planId }),
         )}
         className="space-y-4"
         noValidate
@@ -69,6 +75,30 @@ export default function RegistroPage() {
             {...register('confirmar')}
           />
         </FormField>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Plan</legend>
+          {planes.data?.map((p) => (
+            <label
+              key={p.id}
+              className="flex cursor-pointer items-center gap-3 rounded-lg border bg-surface p-3 has-[:checked]:border-accent has-[:checked]:ring-2 has-[:checked]:ring-accent/40"
+            >
+              <input type="radio" value={p.id} className="accent-accent" {...register('planId')} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">{p.nombre}</span>
+                <span className="block text-xs text-muted-foreground">
+                  Hasta {p.limiteAlumnos} alumnos
+                </span>
+              </span>
+              <span className="num text-xl">{formatUSD(p.precioMensual)}</span>
+              <span className="text-xs text-muted-foreground">/mes</span>
+            </label>
+          ))}
+          {errors.planId && (
+            <p role="alert" className="text-xs font-medium text-destructive">
+              {errors.planId.message}
+            </p>
+          )}
+        </fieldset>
         {registro.isError && (
           <p
             role="alert"
@@ -78,7 +108,7 @@ export default function RegistroPage() {
           </p>
         )}
         <Button type="submit" variant="accent" className="w-full" disabled={registro.isPending}>
-          {registro.isPending ? 'Creando cuenta…' : 'Crear cuenta'}
+          {registro.isPending ? 'Creando cuenta…' : 'Crear cuenta y continuar al pago'}
         </Button>
       </form>
     </AuthShell>

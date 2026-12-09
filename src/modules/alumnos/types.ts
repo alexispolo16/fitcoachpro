@@ -21,7 +21,6 @@ export interface Alumno {
   email: string
   telefono?: string
   fechaNacimiento?: string
-  /** Para el modelo corporal 3D (proporciones y anatomía) */
   sexo?: Sexo
   objetivo: Objetivo
   condicionInicial?: string

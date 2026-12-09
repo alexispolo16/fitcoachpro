@@ -26,7 +26,7 @@ export const seguimientoHandlers = [
     persist()
     return respond(m, 201)
   }),
-  // Actualización parcial: permite registrar una sola medida (p. ej. desde el avatar 3D)
+  // Actualización parcial: permite registrar una sola medida
   http.patch(route('/mediciones/:id'), async ({ params, request }) => {
     const m = db.mediciones.find((x) => x.id === params.id)
     if (!m) return fail(404, 'La medición no existe.')

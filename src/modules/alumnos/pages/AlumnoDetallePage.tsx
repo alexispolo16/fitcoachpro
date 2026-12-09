@@ -1,5 +1,5 @@
 import { ArrowLeft, Mail, Pencil } from 'lucide-react'
-import { Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { DataState } from '@/shared/components/DataState'
 import { Badge } from '@/shared/components/ui/badge'
@@ -14,20 +14,12 @@ import { CardioPanel } from '@/modules/cardio/components/CardioPanel'
 import { DietaPanel } from '@/modules/dietas/components/DietaPanel'
 import { RutinaAlumnoPanel } from '@/modules/rutinas/components/RutinaAlumnoPanel'
 import { RetosPanel } from '@/modules/retos/components/RetosPanel'
-import { ModeloCorporalPanel } from '@/modules/seguimiento/components/ModeloCorporalPanel'
 import { ProgresoPanel } from '@/modules/seguimiento/components/ProgresoPanel'
-import { ListSkeleton } from '@/shared/components/DataState'
 import { Avatar } from '../components/Avatar'
 
-import { lazyConReintento } from '@/shared/utils/lazy'
-
-const AvatarMedidas = lazyConReintento(() => import('@/modules/avatar/ui/AvatarMedidas'))
 import { InvitarDialog } from '../components/InvitarDialog'
 import { useAlumno } from '../hooks'
 import { OBJETIVOS, type Alumno } from '../types'
-
-// Poner en true para volver a mostrar las pestañas del cuerpo 3D.
-const MODELO_3D_DISPONIBLE = false
 
 const Dato = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -106,8 +98,6 @@ export default function AlumnoDetallePage() {
                 <TabsTrigger value="resumen">Resumen</TabsTrigger>
                 <TabsTrigger value="medidas">Medidas</TabsTrigger>
                 <TabsTrigger value="progreso">Progreso</TabsTrigger>
-                {MODELO_3D_DISPONIBLE && <TabsTrigger value="medidas3d">Medidas 3D</TabsTrigger>}
-                {MODELO_3D_DISPONIBLE && <TabsTrigger value="cuerpo">Modelo corporal</TabsTrigger>}
                 <TabsTrigger value="horarios">Horarios</TabsTrigger>
                 <TabsTrigger value="rutina">Rutina</TabsTrigger>
                 <TabsTrigger value="dieta">Dieta</TabsTrigger>
@@ -123,18 +113,6 @@ export default function AlumnoDetallePage() {
               <TabsContent value="progreso">
                 <ProgresoPanel alumnoId={a.id} />
               </TabsContent>
-              {MODELO_3D_DISPONIBLE && (
-                <TabsContent value="medidas3d">
-                  <Suspense fallback={<ListSkeleton rows={4} />}>
-                    <AvatarMedidas alumnoId={a.id} />
-                  </Suspense>
-                </TabsContent>
-              )}
-              {MODELO_3D_DISPONIBLE && (
-                <TabsContent value="cuerpo">
-                  <ModeloCorporalPanel alumnoId={a.id} />
-                </TabsContent>
-              )}
               <TabsContent value="horarios">
                 <HorariosAlumnoPanel alumno={{ id: a.id, nombre: a.nombre }} />
               </TabsContent>

@@ -22,7 +22,11 @@ export function currentUser(req: Request): UserRecord | null {
   return db.users.find((u) => u.id === id) ?? null
 }
 
-export const publicUser = ({ password: _p, entrenadorId: _e, ...u }: UserRecord) => u
+export const publicUser = ({ password: _p, entrenadorId: _e, ...u }: UserRecord) => {
+  if (u.rol !== 'ENTRENADOR') return u
+  const e = db.entrenadores.find((x) => x.id === u.id)
+  return { ...u, estado: e?.estado ?? 'activo', planId: e?.planId }
+}
 
 /** Entrenador dueño de los datos: el propio usuario o el entrenador del alumno. */
 export const trainerIdOf = (u: UserRecord) => (u.rol === 'ALUMNO' ? u.entrenadorId! : u.id)

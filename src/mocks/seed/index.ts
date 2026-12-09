@@ -167,6 +167,13 @@ export function buildSeed(): Database {
       rol: 'ENTRENADOR',
     },
     {
+      id: 't3',
+      nombre: 'Andrés Salazar',
+      email: 'andres@demo.com',
+      password: 'Demo1234',
+      rol: 'ENTRENADOR',
+    },
+    {
       id: 'u-a1',
       nombre: alumnos[0].nombre,
       email: 'alumno@demo.com',
@@ -183,6 +190,7 @@ export function buildSeed(): Database {
       nombre: 'Carlos Mendoza',
       email: 'entrenador@demo.com',
       planId: 'plan-pro',
+      estado: 'activo' as const,
       creadoEn: addDays(hoy, -240),
     },
     {
@@ -190,7 +198,18 @@ export function buildSeed(): Database {
       nombre: 'Lucía Granda',
       email: 'lucia@demo.com',
       planId: 'plan-basico',
+      estado: 'activo' as const,
       creadoEn: addDays(hoy, -90),
+    },
+    {
+      id: 't3',
+      nombre: 'Andrés Salazar',
+      email: 'andres@demo.com',
+      planId: 'plan-pro',
+      estado: 'por_verificar' as const,
+      referenciaPago: 'TRF-004821',
+      pagoReportadoEn: addDays(hoy, -1),
+      creadoEn: addDays(hoy, -2),
     },
   ]
 
@@ -274,7 +293,7 @@ export function buildSeed(): Database {
     cargaKg: kg,
     descansoSeg: desc,
   })
-  // Dos alumnos con obesidad severa (medidas muy amplias) para comprobar que el avatar 3D las representa.
+  // Dos alumnos con obesidad severa (medidas muy amplias) para probar casos extremos.
   const severos = [
     {
       id: 'a11',

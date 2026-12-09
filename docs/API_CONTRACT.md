@@ -57,14 +57,14 @@ El ritmo de cardio (min/km = `duracionMin / distanciaKm`) lo calcula el frontend
 
 ## Auth
 
-| Método | Ruta                           | Request                                                           | Response                                                            |
-| ------ | ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| POST   | `/auth/login`                  | `{ email, password }`                                             | `200 { token, user: Usuario }` · `401 { message }`                  |
-| POST   | `/auth/register`               | `{ nombre, email, password }` (crea ENTRENADOR con plan Básico)   | `201 { token, user }` · `409 { message, field: 'email' }`           |
-| POST   | `/auth/forgot-password`        | `{ email }`                                                       | `200 { ok: true }` (siempre 200, exista o no el correo)             |
-| GET    | `/auth/me`                     | —                                                                 | `200 Usuario` · `401`                                               |
-| GET    | `/invitaciones/:token`         | —                                                                 | `200 { alumnoNombre, email, entrenadorNombre }` · `404 { message }` |
-| POST   | `/invitaciones/:token/aceptar` | `{ password }` (crea/actualiza usuario ALUMNO, invalida el token) | `200 { token, user }` · `404`                                       |
+| Método | Ruta                           | Request                                                                                                  | Response                                                            |
+| ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| POST   | `/auth/login`                  | `{ email, password }`                                                                                    | `200 { token, user: Usuario }` · `401 { message }`                  |
+| POST   | `/auth/register`               | `{ nombre, email, password, planId }` (crea ENTRENADOR con el plan elegido y `estado: 'pendiente_pago'`) | `201 { token, user }` · `409 { message, field: 'email' }`           |
+| POST   | `/auth/forgot-password`        | `{ email }`                                                                                              | `200 { ok: true }` (siempre 200, exista o no el correo)             |
+| GET    | `/auth/me`                     | —                                                                                                        | `200 Usuario` · `401`                                               |
+| GET    | `/invitaciones/:token`         | —                                                                                                        | `200 { alumnoNombre, email, entrenadorNombre }` · `404 { message }` |
+| POST   | `/invitaciones/:token/aceptar` | `{ password }` (crea/actualiza usuario ALUMNO, invalida el token)                                        | `200 { token, user }` · `404`                                       |
 
 Contraseña: mínimo 8 caracteres, con letras y números (el frontend ya lo valida).
 
@@ -193,13 +193,20 @@ La exportación a PDF y la vista imprimible se generan en el frontend (jsPDF / `
 
 ## Planes y administración
 
-| Método | Ruta                           | Rol        | Request                                                 | Response                                                                                |
-| ------ | ------------------------------ | ---------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| GET    | `/planes`                      | cualquiera | —                                                       | `200 Plan[]`                                                                            |
-| GET    | `/entrenadores/me/plan`        | ENTRENADOR | —                                                       | `200 { plan, alumnosActivos, limite, excedido }` (`excedido = alumnosActivos > limite`) |
-| POST   | `/admin/planes`                | ADMIN      | `{ nombre, precioMensual, limiteAlumnos, descripcion }` | `201 Plan`                                                                              |
-| PUT    | `/admin/planes/:id`            | ADMIN      | igual                                                   | `200 Plan`                                                                              |
-| GET    | `/admin/entrenadores`          | ADMIN      | —                                                       | `200 Entrenador[]`                                                                      |
-| PATCH  | `/admin/entrenadores/:id/plan` | ADMIN      | `{ planId }`                                            | `200 Entrenador`                                                                        |
+| Método | Ruta                             | Rol        | Request                                                                 | Response                                                                                |
+| ------ | -------------------------------- | ---------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| GET    | `/planes`                        | cualquiera | —                                                                       | `200 Plan[]`                                                                            |
+| GET    | `/entrenadores/me/plan`          | ENTRENADOR | —                                                                       | `200 { plan, alumnosActivos, limite, excedido }` (`excedido = alumnosActivos > limite`) |
+| POST   | `/admin/planes`                  | ADMIN      | `{ nombre, precioMensual, limiteAlumnos, descripcion }`                 | `201 Plan`                                                                              |
+| PUT    | `/admin/planes/:id`              | ADMIN      | igual                                                                   | `200 Plan`                                                                              |
+| GET    | `/admin/entrenadores`            | ADMIN      | —                                                                       | `200 Entrenador[]`                                                                      |
+| PATCH  | `/admin/entrenadores/:id/plan`   | ADMIN      | `{ planId }`                                                            | `200 Entrenador`                                                                        |
+| PATCH  | `/admin/entrenadores/:id/estado` | ADMIN      | `{ estado: 'pendiente_pago'\|'por_verificar'\|'activo'\|'suspendido' }` | `200 Entrenador` (Aprobar/Activar → `activo`, Desactivar → `suspendido`)                |
+| GET    | `/pagos/datos-bancarios`         | ENTRENADOR | —                                                                       | `200 { banco, tipoCuenta, numeroCuenta, titular, identificacion, email }`               |
+| POST   | `/pagos/reportar`                | ENTRENADOR | `{ referencia }`                                                        | `200 Entrenador` (`pendiente_pago` → `por_verificar`)                                   |
+
+**Pago por transferencia.** `Entrenador.estado` ∈ `pendiente_pago` → `por_verificar` → `activo` (o `suspendido`).
+`Usuario` (ENTRENADOR) incluye `estado` y `planId`. El backend debe responder `403` a todo recurso de entrenador
+mientras `estado ≠ activo`; el frontend lo redirige a `/pago`. Los datos bancarios del mock son de ejemplo.
 
 Planes por defecto: **Básico** (US$ 9 · 8 alumnos), **Pro** (US$ 19 · 25), **Premium** (US$ 39 · 100).

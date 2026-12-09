@@ -55,7 +55,7 @@ export const CAMPOS_MEDIDA: ReadonlyArray<{ key: CampoMedida; label: string; uni
   ]),
 ]
 
-/** Circunferencias adicionales (cuello, hombros, abdomen): se registran desde el avatar 3D y el formulario. */
+/** Circunferencias adicionales (cuello, hombros, abdomen): se registran desde el formulario. */
 export const CAMPOS_TRONCO_EXTRA = [
   { key: 'cuelloCm', label: 'Cuello', unit: 'cm' },
   { key: 'hombrosCm', label: 'Hombros', unit: 'cm' },

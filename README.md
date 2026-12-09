@@ -9,7 +9,7 @@ Idioma español · USD · fechas `dd/mm/aaaa` · kg y cm.
 ## Stack
 
 React 18 + TypeScript + Vite · Tailwind CSS (componentes estilo shadcn/ui sobre Radix) · React Router v6 ·
-TanStack Query · React Hook Form + Zod · Recharts · React Three Fiber/Three.js · jsPDF · MSW · Axios · PWA (`vite-plugin-pwa`) ·
+TanStack Query · React Hook Form + Zod · Recharts · jsPDF · MSW · Axios · PWA (`vite-plugin-pwa`) ·
 ESLint + Prettier · Vitest + Testing Library.
 
 ## Instalación
@@ -97,12 +97,6 @@ Reglas del código: sin lógica de negocio en los componentes (va en `hooks.ts`,
 - Admin (`/admin`): `planes`, `entrenadores`
 
 Las rutas están protegidas por rol; un rol equivocado es redirigido a su propio inicio.
-
-## Avatar 3D de medidas
-
-La pestaña **Medidas 3D** del alumno muestra un humano 3D real (GLB, malla CC0 de MakeHuman) con 14 zonas de medición seleccionables,
-historial y comparación entre fechas. Detalle, pruebas y límites en [`docs/AVATAR_3D.md`](docs/AVATAR_3D.md); regenerar los modelos en
-[`tools/avatar/README.md`](tools/avatar/README.md) (`npm run avatar:todo`). Las medidas las registra una persona: el modelo no mide el cuerpo real.
 
 ## Límites conocidos del MVP
 

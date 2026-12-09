@@ -15,6 +15,7 @@ const app = () =>
       <Routes>
         <Route path="/login" element={<p>pantalla login</p>} />
         <Route path="/alumno" element={<p>portal alumno</p>} />
+        <Route path="/pago" element={<p>pantalla pago</p>} />
         <Route element={<RequireRole role="ENTRENADOR" />}>
           <Route path="/app" element={<p>panel entrenador</p>} />
         </Route>
@@ -37,5 +38,18 @@ describe('RequireRole', () => {
     mockUser = { id: '2', nombre: 'A', email: 'a@a.com', rol: 'ALUMNO', alumnoId: 'a1' }
     app()
     expect(screen.getByText('portal alumno')).toBeInTheDocument()
+  })
+  it.each(['pendiente_pago', 'por_verificar', 'suspendido'] as const)(
+    'entrenador %s es enviado a /pago',
+    (estado) => {
+      mockUser = { id: '1', nombre: 'C', email: 'c@c.com', rol: 'ENTRENADOR', estado }
+      app()
+      expect(screen.getByText('pantalla pago')).toBeInTheDocument()
+    },
+  )
+  it('entrenador activo entra al panel', () => {
+    mockUser = { id: '1', nombre: 'C', email: 'c@c.com', rol: 'ENTRENADOR', estado: 'activo' }
+    app()
+    expect(screen.getByText('panel entrenador')).toBeInTheDocument()
   })
 })

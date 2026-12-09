@@ -11,10 +11,11 @@ export const authHandlers = [
   }),
 
   http.post(route('/auth/register'), async ({ request }) => {
-    const { nombre, email, password } = (await request.json()) as {
+    const { nombre, email, password, planId } = (await request.json()) as {
       nombre: string
       email: string
       password: string
+      planId?: string
     }
     if (db.users.some((x) => x.email.toLowerCase() === email.toLowerCase()))
       return fail(409, 'Ya existe una cuenta con este correo.', 'email')
@@ -25,7 +26,8 @@ export const authHandlers = [
       id,
       nombre,
       email,
-      planId: 'plan-basico',
+      planId: db.planes.some((p) => p.id === planId) ? planId! : 'plan-basico',
+      estado: 'pendiente_pago' as const,
       creadoEn: new Date().toISOString().slice(0, 10),
     })
     persist()

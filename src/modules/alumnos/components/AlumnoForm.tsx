@@ -78,11 +78,7 @@ export function AlumnoForm({ alumno, saving, serverEmailError, onSubmit, onCance
           <Input type="date" min="1900-01-01" max={hoyISO()} {...register('fechaNacimiento')} />
         </FormField>
       </div>
-      <FormField
-        label="Sexo"
-        error={errors.sexo?.message}
-        hint="Define qué modelo 3D se muestra: masculino o femenino."
-      >
+      <FormField label="Sexo" error={errors.sexo?.message}>
         <Select {...register('sexo')} defaultValue={alumno?.sexo ?? ''}>
           <option value="" disabled>
             Elige el sexo

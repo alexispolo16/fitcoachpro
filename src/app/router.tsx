@@ -41,6 +41,11 @@ export const router = createBrowserRouter([
     element: page(() => import('@/modules/auth/pages/InvitacionPage')),
   },
   {
+    path: '/pago',
+    element: <RequireRole role="ENTRENADOR" allowInactive />,
+    children: [{ index: true, element: page(() => import('@/modules/auth/pages/PagoPage')) }],
+  },
+  {
     path: '/app',
     element: <RequireRole role="ENTRENADOR" />,
     children: [

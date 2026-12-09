@@ -1,6 +1,6 @@
 import { buildSeed, type Database } from './seed'
 
-const KEY = 'fcp-mock-db-v7'
+const KEY = 'fcp-mock-db-v8'
 
 function load(): Database {
   try {

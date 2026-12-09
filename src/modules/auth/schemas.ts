@@ -11,6 +11,7 @@ export const registroSchema = z
     nombre: nombre('El nombre', 3, 80),
     email,
     password,
+    planId: z.string().min(1, 'Elige un plan.'),
     confirmar: z.string().min(1, 'Repite la contraseña.'),
   })
   .refine((d) => d.password === d.confirmar, {

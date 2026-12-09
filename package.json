@@ -10,12 +10,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "avatar:descargar": "bash tools/avatar/descargar.sh",
-    "avatar:texturas": "bash -c 'PY=tools/avatar/.venv/bin/python; [ -x \"$PY\" ] || PY=python3; \"$PY\" tools/avatar/texturas.py'",
-    "avatar:construir": "node tools/avatar/build-avatar.mjs",
-    "avatar:todo": "npm run avatar:descargar && npm run avatar:texturas && npm run avatar:construir",
-    "avatar:entorno": "python3 -m venv tools/avatar/.venv && tools/avatar/.venv/bin/python -m pip install pillow"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.0",
@@ -27,8 +22,6 @@
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tabs": "^1.2.1",
-    "@react-three/drei": "^9.122.0",
-    "@react-three/fiber": "^8.18.0",
     "@tanstack/react-query": "^5.104.5",
     "axios": "^1.20.0",
     "class-variance-authority": "^0.7.1",
@@ -44,7 +37,6 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "tailwindcss-animate": "^1.0.7",
-    "three": "^0.186.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -55,7 +47,6 @@
     "@types/node": "^26.6.5",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
-    "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.1.2",
     "autoprefixer": "^10.6.1",
     "eslint": "^10.13.0",
